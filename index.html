@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="kk">
 <head>
@@ -27,8 +28,7 @@ input,select{width:100%;padding:12px;border:1px solid #405248;border-radius:9px;
 .shop,.item{border:1px solid #35483e;border-radius:11px;padding:12px;margin:11px 0}
 .result{color:#e0c58e;font-weight:bold;margin:7px 0;font-size:13px}
 .btn-small{border:0;border-radius:9px;padding:11px;background:#c5a66a;color:#172019;font-weight:bold;width:100%;margin:4px 0}
-.green{background:#526b5c;color:white}
-.red{background:#854c43;color:white}
+.green{background:#526b5c;color:white}.red{background:#854c43;color:white}
 .history-item{border-bottom:1px solid #35483e;padding:9px 0;font-size:12px;line-height:1.6}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .notice{background:#26372f;border-radius:10px;padding:11px;color:#c6d0c8;font-size:12px;line-height:1.5}
@@ -39,7 +39,7 @@ footer{text-align:center;color:#718078;font-size:11px;padding:18px}
 <body>
 <header>
 <h1>AYIM BUSINESS</h1>
-<div class="sub">Turkish Ayran · Бизнес басқару жүйесі</div>
+<div class="sub">Turkish Ayran · Бизнес басқару жүйесі · V2.0</div>
 </header>
 
 <nav>
@@ -48,45 +48,34 @@ footer{text-align:center;color:#718078;font-size:11px;padding:18px}
 <button onclick="showPage('shops',this)">Дүкендер</button>
 <button onclick="showPage('stock',this)">Қойма</button>
 <button onclick="showPage('orders',this)">Тапсырыстар</button>
+<button onclick="showPage('customers',this)">Клиенттер</button>
 <button onclick="showPage('finance',this)">Қаржы</button>
 <button onclick="showPage('reports',this)">Есеп</button>
 <button onclick="showPage('settings',this)">Баптаулар</button>
 </nav>
 
 <section id="home" class="page active">
-<div class="card">
-<h2>AYIM BUSINESS</h2>
-<p class="muted">Бизнесіңіздің басқару панелі</p>
-</div>
-<div class="card">
-<h2>📊 Негізгі көрсеткіштер</h2>
+<div class="card"><h2>📊 Бизнес көрсеткіштері</h2>
 <div class="stat">
-<div><small>Қоймадағы дайын өнім</small><strong id="hStock">0</strong></div>
+<div><small>Қоймадағы өнім</small><strong id="hStock">0</strong></div>
 <div><small>Дүкендер саны</small><strong id="hShops">0</strong></div>
-<div><small>Барлық сатылым</small><strong id="hRevenue">0</strong></div>
+<div><small>Жалпы сатылым</small><strong id="hRevenue">0</strong></div>
 <div><small>Түскен ақша</small><strong id="hPaid">0</strong></div>
 <div><small>Жалпы қарыз</small><strong id="hDebt">0</strong></div>
 <div><small>Есептік пайда</small><strong id="hProfit">0</strong></div>
-</div>
-</div>
-<div class="card">
-<h2>⚡ Жылдам ақпарат</h2>
-<div id="homeInfo" class="muted"></div>
-</div>
-<div class="card">
-<h2>🕒 Соңғы әрекеттер</h2>
-<div id="recentHistory" class="muted">Әзірге жазба жоқ</div>
-</div>
-<div class="card">
-<h2>📅 Бүгінгі есеп</h2>
+</div></div>
+<div class="card"><h2>📅 Бүгінгі есеп</h2>
 <div class="stat">
-<div><small>Өндіріс (литр)</small><strong id="todayProduction">0</strong></div>
-<div><small>Сатылым (стакан)</small><strong id="todaySold">0</strong></div>
+<div><small>Өндіріс</small><strong id="todayProduction">0 л</strong></div>
+<div><small>Сатылым</small><strong id="todaySold">0</strong></div>
 <div><small>Түскен ақша</small><strong id="todayIncome">0</strong></div>
 <div><small>Шығын</small><strong id="todayExpense">0</strong></div>
-<div><small>Таза пайда</small><strong id="todayProfit">0</strong></div>
-</div>
-</div>
+<div><small>Есептік пайда</small><strong id="todayProfit">0</strong></div>
+<div><small>Жақын мерзім</small><strong id="expiringCount">0</strong></div>
+</div></div>
+<div class="card"><h2>⚡ Жылдам ақпарат</h2><div id="homeInfo" class="muted"></div></div>
+<div class="card"><h2>⏳ Мерзімі жақындаған өнім</h2><div id="homeExpiry" class="muted"></div></div>
+<div class="card"><h2>🕒 Соңғы әрекеттер</h2><div id="recentHistory" class="muted">Әзірге жазба жоқ</div></div>
 </section>
 
 <section id="production" class="page">
@@ -98,15 +87,37 @@ footer{text-align:center;color:#718078;font-size:11px;padding:18px}
 <div><small>Дайын айран</small><strong id="liters">20 л</strong></div>
 <div><small>Стакан саны</small><strong id="cups">66</strong></div>
 <div><small>Қалған айран</small><strong id="leftover">200 мл</strong></div>
-<div><small>Өзіндік құн</small><strong id="prodCost">231 000 сум</strong></div>
+<div><small>Партия құны</small><strong id="prodCost">231 000 сум</strong></div>
 </div>
-<p class="result" id="profitPreview">Жоспарлы маржа: 132 000 сум</p>
+<p class="result" id="profitPreview">Жоспарлы маржа</p>
+<label>Өндірілген күн</label><input id="productionDate" type="date">
+<label>Жарамдылық мерзімі (күн)</label><input id="shelfLife" type="number" min="1" value="15">
+<p class="notice">Рецепт пен бағаларды төмендегі «Рецепт» бөлімінде толтыр. Егер бағалар толық енгізілмесе, жүйе бұрынғы есептік құн — 3 500 сум/стаканды қолданады.</p>
 <button class="btn" onclick="saveProduction()">Өндірісті сақтау</button>
 </div>
 <div class="card">
-<h2>Өндіріс тарихы</h2>
-<div id="productionHistory" class="muted"></div>
+<h2>🧪 Өндіріс рецепті және өзіндік құн</h2>
+<p class="muted">Өз рецептіңдегі нақты мөлшер мен сатып алу бағасын енгіз.</p>
+<div class="two">
+<div><label>Сүт (литр)</label><input id="rMilkQty" type="number" step="0.01" placeholder="Мөлшері"></div>
+<div><label>1 литр сүт бағасы</label><input id="rMilkPrice" type="number" placeholder="Сум"></div>
+<div><label>Су (литр)</label><input id="rWaterQty" type="number" step="0.01" placeholder="Мөлшері"></div>
+<div><label>1 литр су бағасы</label><input id="rWaterPrice" type="number" placeholder="Сум"></div>
+<div><label>Тұз (грамм)</label><input id="rSaltQty" type="number" step="0.1" placeholder="Мөлшері"></div>
+<div><label>1 кг тұз бағасы</label><input id="rSaltPrice" type="number" placeholder="Сум"></div>
+<div><label>Ұйытқы (грамм)</label><input id="rStarterQty" type="number" step="0.1" placeholder="Мөлшері"></div>
+<div><label>1 кг ұйытқы бағасы</label><input id="rStarterPrice" type="number" placeholder="Сум"></div>
+<div><label>Стакан саны</label><input id="rCupQty" type="number" value="66"></div>
+<div><label>1 стакан бағасы</label><input id="rCupPrice" type="number" placeholder="Сум"></div>
+<div><label>Фольга саны</label><input id="rFoilQty" type="number" value="66"></div>
+<div><label>1 фольга бағасы</label><input id="rFoilPrice" type="number" placeholder="Сум"></div>
+<div><label>Түтікше саны</label><input id="rStrawQty" type="number" value="66"></div>
+<div><label>1 түтікше бағасы</label><input id="rStrawPrice" type="number" placeholder="Сум"></div>
 </div>
+<button class="btn-small green" onclick="saveRecipe()">Рецептті сақтау</button>
+<div id="recipeResult" class="result"></div>
+</div>
+<div class="card"><h2>Өндіріс тарихы</h2><div id="productionHistory" class="muted"></div></div>
 </section>
 
 <section id="shops" class="page">
@@ -122,6 +133,7 @@ footer{text-align:center;color:#718078;font-size:11px;padding:18px}
 <div id="shopsList"></div>
 <button class="btn" onclick="addShop()">+ Дүкен қосу</button>
 </div>
+<div class="card"><h2>🚚 Жеткізу журналы</h2><div id="deliveryHistory" class="muted"></div></div>
 </section>
 
 <section id="stock" class="page">
@@ -133,60 +145,54 @@ footer{text-align:center;color:#718078;font-size:11px;padding:18px}
 <div><small>Дүкендердегі қалдық</small><strong id="sentCount">0</strong></div>
 <div><small>Жарамсыз өнім</small><strong id="damagedCount">0</strong></div>
 </div>
-<p class="muted" id="stockLiters">Қойма көлемі: 0 л</p>
-<p id="stockWarning"></p>
+<p class="muted" id="stockLiters"></p><p id="stockWarning"></p>
 </div>
+<div class="card"><h2>⏳ Жарамдылық мерзімі</h2><div id="expiryList" class="muted"></div></div>
 <div class="card">
 <h2>Шикізат және қаптама</h2>
-<label>Атауы</label><input id="matName" placeholder="Мысалы: стакан, сүт, тұз">
+<label>Атауы</label><input id="matName" placeholder="Стакан, сүт, тұз">
 <div class="two">
-<div><label>Саны</label><input id="matQty" type="number" min="0" step="0.01" placeholder="100"></div>
+<div><label>Саны</label><input id="matQty" type="number" min="0" step="0.01"></div>
 <div><label>Өлшем бірлігі</label><input id="matUnit" placeholder="дана / кг / л"></div>
 </div>
-<label>Әрекет</label>
-<select id="matAction"><option value="add">Қоймаға кіріс</option><option value="use">Өндіріске жұмсау</option></select>
-<label>Жалпы сомасы (сум)</label>
-<input id="matCost" type="number" min="0" placeholder="0">
+<label>Әрекет</label><select id="matAction"><option value="add">Қоймаға кіріс</option><option value="use">Өндіріске жұмсау</option></select>
+<label>Жалпы сомасы (сум)</label><input id="matCost" type="number" min="0">
 <button class="btn" onclick="materialMove()">Сақтау</button>
-<h3>Қоймадағы шикізат</h3>
-<div id="materialsList"></div>
+<h3>Қоймадағы шикізат</h3><div id="materialsList"></div>
 </div>
-<div class="card">
-<h2>Шикізат қозғалысы</h2>
-<div id="materialHistory" class="muted"></div>
-</div>
-<div class="card">
-<h2>Қайтару тарихы</h2>
-<div id="returnHistory" class="muted"></div>
-</div>
+<div class="card"><h2>Шикізат қозғалысы</h2><div id="materialHistory" class="muted"></div></div>
+<div class="card"><h2>Қайтару тарихы</h2><div id="returnHistory" class="muted"></div></div>
 </section>
 
 <section id="orders" class="page">
 <div class="card">
 <h2>Тікелей тапсырыс</h2>
-<label>Клиент аты</label>
-<input id="orderCustomer" placeholder="Клиент аты">
-<label>Телефон нөмірі</label>
-<input id="orderPhone" type="tel" placeholder="+998 90 000 00 00">
+<label>Клиент аты</label><input id="orderCustomer" placeholder="Клиент аты">
+<label>Телефон нөмірі</label><input id="orderPhone" type="tel" placeholder="+998 90 000 00 00">
 <div class="two">
 <div><label>Стакан саны</label><input id="orderQty" type="number" min="1" placeholder="10"></div>
 <div><label>Бір стакан бағасы</label><input id="orderPrice" type="number" min="1" value="8000"></div>
 </div>
-<label>Төленген ақша</label>
-<input id="orderPaid" type="number" min="0" placeholder="Мысалы: 80000">
-<label>Жеткізу / ескерту</label>
-<input id="orderNote" placeholder="Мекенжай немесе ескерту">
+<label>Төленген ақша</label><input id="orderPaid" type="number" min="0">
+<label>Жеткізу / ескерту</label><input id="orderNote" placeholder="Мекенжай немесе ескерту">
 <button class="btn" onclick="addOrder()">Тапсырысты сақтау</button>
 </div>
-<div class="card">
-<h2>Тапсырыстар тарихы</h2>
-<div id="ordersList" class="muted"></div>
+<div class="card"><h2>Тапсырыстар тарихы</h2><div id="ordersList" class="muted"></div></div>
+</section>
+
+<section id="customers" class="page">
+<div class="card"><h2>👥 Клиенттер базасы</h2>
+<p class="notice">Тікелей тапсырыс сақталған сайын клиент телефон нөмірі бойынша базаға автоматты қосылады. Бұрынғы тапсырыстар да базаға енгізіледі.</p>
+<div class="stat">
+<div><small>Клиент саны</small><strong id="customerCount">0</strong></div>
+<div><small>Тапсырыс саны</small><strong id="customerOrders">0</strong></div>
+</div>
+<div id="customersList"></div>
 </div>
 </section>
 
 <section id="finance" class="page">
-<div class="card">
-<h2>Қаржы көрсеткіштері</h2>
+<div class="card"><h2>Қаржы көрсеткіштері</h2>
 <div class="stat">
 <div><small>Жалпы сатылым</small><strong id="revenue">0</strong></div>
 <div><small>Түскен ақша</small><strong id="paidTotal">0</strong></div>
@@ -195,27 +201,22 @@ footer{text-align:center;color:#718078;font-size:11px;padding:18px}
 <div><small>Қосымша шығын</small><strong id="expenseTotal">0</strong></div>
 <div><small>Таза есептік пайда</small><strong id="netProfit">0</strong></div>
 </div>
-<p class="notice">Пайда есебі: сатылым сомасы − сатылған өнімнің өзіндік құны − қосымша шығындар + қосымша кіріс. Салық пен басқа міндеттемелер кірмейді.</p>
+<p class="notice">Пайда есебі — сатылымнан өнім құны мен шығындарды шегеріп, қосымша кірісті қосу арқылы есептеледі. Салық пен басқа міндеттемелер кірмейді.</p>
 </div>
-<div class="card">
-<h2>Шығын енгізу</h2>
-<label>Шығын атауы</label><input id="expenseName" placeholder="Жол, жарнама, жалға алу...">
-<label>Сомасы</label><input id="expenseAmount" type="number" min="1" placeholder="50000">
-<button class="btn" onclick="addExpense()">Шығынды сақтау</button>
-</div>
-<div class="card">
-<h2>Қосымша кіріс</h2>
+<div class="card"><h2>Шығын енгізу</h2>
+<label>Шығын атауы</label><input id="expenseName" placeholder="Жол, жарнама, жалға алу">
+<label>Сомасы</label><input id="expenseAmount" type="number" min="1">
+<button class="btn" onclick="addExpense()">Шығынды сақтау</button></div>
+<div class="card"><h2>Қосымша кіріс</h2>
 <label>Кіріс атауы</label><input id="incomeName" placeholder="Басқа кіріс">
-<label>Сомасы</label><input id="incomeAmount" type="number" min="1" placeholder="50000">
-<button class="btn" onclick="addIncome()">Кірісті сақтау</button>
-</div>
-<div class="card"><h2>Шығындар тарихы</h2><div id="expenseHistory" class="muted"></div></div>
-<div class="card"><h2>Төлемдер тарихы</h2><div id="paymentHistory" class="muted"></div></div>
+<label>Сомасы</label><input id="incomeAmount" type="number" min="1">
+<button class="btn" onclick="addIncome()">Кірісті сақтау</button></div>
+<div class="card"><h2>Шығындар тарихы</h2><div id="expenseHistory"></div></div>
+<div class="card"><h2>Төлемдер тарихы</h2><div id="paymentHistory"></div></div>
 </section>
 
 <section id="reports" class="page">
-<div class="card">
-<h2>Жалпы есеп</h2>
+<div class="card"><h2>Жалпы есеп</h2>
 <div class="stat">
 <div><small>Өндірілген стакан</small><strong id="rProduced">0</strong></div>
 <div><small>Барлық сатылған</small><strong id="rSold">0</strong></div>
@@ -223,174 +224,186 @@ footer{text-align:center;color:#718078;font-size:11px;padding:18px}
 <div><small>Тікелей сатылған</small><strong id="rDirectSold">0</strong></div>
 <div><small>Қайтарылған</small><strong id="rReturned">0</strong></div>
 <div><small>Жарамсыз</small><strong id="rDamaged">0</strong></div>
+</div></div>
+<div class="card"><h2>Күндік және айлық есеп</h2>
+<label>Күнді таңда</label><input id="reportDate" type="date"><div id="dailyReport" class="notice"></div>
+<label>Айды таңда</label><input id="reportMonth" type="month"><div id="monthlyReport" class="notice"></div>
 </div>
-</div>
-<div class="card">
-<h2>Күндік және айлық есеп</h2>
-<label>Күнді таңда</label>
-<input id="reportDate" type="date">
-<div id="dailyReport" class="notice">Күнді таңда.</div>
-<label>Айды таңда</label>
-<input id="reportMonth" type="month">
-<div id="monthlyReport" class="notice">Айды таңда.</div>
-</div>
-<div class="card">
-<h2>Дүкендер рейтингі</h2><div id="shopRanking" class="muted"></div>
-</div>
-<div class="card">
-<h2>Барлық жазбалар</h2><div id="allHistory" class="muted"></div>
-</div>
-<div class="card">
-<h2>Есепті CSV түрінде жүктеу</h2>
-<p class="muted">CSV файлын Excel арқылы ашуға болады.</p>
-<button class="btn" onclick="exportCSV()">CSV есепті жүктеу</button>
-</div>
+<div class="card"><h2>Дүкендер рейтингі</h2><div id="shopRanking"></div></div>
+<div class="card"><h2>Барлық жазбалар</h2><div id="allHistory"></div></div>
+<div class="card"><h2>CSV есеп</h2><button class="btn" onclick="exportCSV()">CSV есепті жүктеу</button></div>
 </section>
 
 <section id="settings" class="page">
-<div class="card">
-<h2>Деректерді сақтау</h2>
-<p class="notice">Резервтік көшірмені телефонға сақтап қой. Деректер осы браузерде сақталады.</p>
+<div class="card"><h2>Деректерді сақтау</h2>
+<p class="notice">Резервтік көшірмені телефонға сақта. Деректер осы браузерде сақталады. Бұлтпен автоматты синхрондау жоқ.</p>
 <button class="btn" onclick="exportBackup()">Резервтік көшірме жүктеу</button>
-<label>Көшірмеден қалпына келтіру</label>
-<input id="backupFile" type="file" accept=".json,application/json">
+<label>Көшірмеден қалпына келтіру</label><input id="backupFile" type="file" accept=".json,application/json">
 <button class="btn green" onclick="importBackup()">Файлдан қалпына келтіру</button>
 </div>
-<div class="card">
-<h2>Жүйе туралы</h2>
-<p class="muted">AYIM BUSINESS · Turkish Ayran</p>
-<p class="muted">Деректер осы телефондағы браузерде сақталады. Басқа телефонмен автоматты түрде синхрондалмайды.</p>
+<div class="card"><h2>Жарамдылық мерзімі</h2>
+<label>Әдепкі жарамдылық мерзімі (күн)</label><input id="defaultShelf" type="number" min="1" value="15">
+<button class="btn-small green" onclick="saveSettings()">Баптауды сақтау</button>
+</div>
+<div class="card"><h2>Жүйе туралы</h2>
+<p class="muted">AYIM BUSINESS · V2.0 · Turkish Ayran</p>
+<p class="muted">Деректер телефондағы браузерде сақталады. Басқа телефонға автоматты түрде көшпейді.</p>
 <button class="btn red" onclick="resetData()">Барлық деректі өшіру</button>
 </div>
 </section>
 
-<footer>AYIM BUSINESS · Басқару жүйесі</footer>
+<footer>AYIM BUSINESS · Жеке басқару жүйесі</footer>
 
 <script>
 const KEY='ayimBusinessDataV2';
 const BACKUP_KEY='ayimBusinessBackupBeforeFullV1';
-const CUP_COST=3500;
-const SHOP_PRICE=5500;
+const CUP_COST=3500,SHOP_PRICE=5500;
 let data;
 
 function newData(){
- return {stock:0,produced:0,damaged:0,production:[],shops:[],payments:[],returns:[],materials:[],materialMoves:[],shopSales:[],orders:[],expenses:[],incomes:[]};
+ return {stock:0,produced:0,damaged:0,production:[],shops:[],payments:[],returns:[],materials:[],materialMoves:[],shopSales:[],orders:[],expenses:[],incomes:[],batches:[],customers:[],deliveries:[],recipe:{},settings:{shelfLife:15}};
+}
+function normalize(d){
+ ['production','payments','returns','materials','materialMoves','shopSales','orders','expenses','incomes','batches','customers','deliveries'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});
+ ['stock','produced','damaged'].forEach(k=>{d[k]=Number(d[k])||0});
+ d.shops.forEach(s=>['paid','sent','sold'].forEach(k=>s[k]=Number(s[k])||0));
+ if(!d.recipe||typeof d.recipe!=='object')d.recipe={};
+ if(!d.settings||typeof d.settings!=='object')d.settings={shelfLife:15};
+ if(!d.settings.shelfLife)d.settings.shelfLife=15;
+ if(!d.batches.length&&d.stock>0)d.batches.push({id:'legacy',date:'',expiry:'',remaining:d.stock,legacy:true});
+ return d;
 }
 function loadData(){
  let raw=localStorage.getItem(KEY);
- if(raw&&!localStorage.getItem(BACKUP_KEY)){
-  try{localStorage.setItem(BACKUP_KEY,raw)}catch(e){}
- }
+ if(raw&&!localStorage.getItem(BACKUP_KEY)){try{localStorage.setItem(BACKUP_KEY,raw)}catch(e){}}
  try{data=raw?JSON.parse(raw):null}catch(e){data=null}
  if(!data||!Array.isArray(data.shops))data=newData();
- ['production','payments','returns','materials','materialMoves','shopSales','orders','expenses','incomes'].forEach(k=>{
-  if(!Array.isArray(data[k]))data[k]=[];
- });
- ['stock','produced','damaged'].forEach(k=>{
-  if(typeof data[k]!=='number')data[k]=Number(data[k])||0;
- });
- data.shops.forEach(s=>{
-  ['paid','sent','sold'].forEach(k=>{if(typeof s[k]!=='number')s[k]=Number(s[k])||0});
- });
- saveData();
+ data=normalize(data);saveData();
+ rebuildCustomers();
 }
 function saveData(){localStorage.setItem(KEY,JSON.stringify(data))}
 function money(n){return Math.round(Number(n)||0).toLocaleString('ru-RU')+' сум'}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function dateNow(){return new Date().toISOString()}
+function localDate(d=new Date()){let x=new Date(d.getTime()+5*60*60*1000);return x.toISOString().slice(0,10)}
 function dateText(d){try{return new Date(d).toLocaleString('kk-KZ')}catch(e){return String(d||'')}}
 function total(a,fn){return a.reduce((v,x)=>v+fn(x),0)}
-function dayKey(d){
- let x=new Date(d);
- if(isNaN(x))return '';
- return new Date(x.getTime()+5*60*60*1000).toISOString().slice(0,10);
-}
-function today(){return dayKey(new Date())}
+function dayKey(d){if(!d)return '';if(/^\d{4}-\d{2}-\d{2}$/.test(d))return d;let x=new Date(d);return isNaN(x)?'':localDate(x)}
+function today(){return localDate()}
+function addDays(date,days){let x=new Date(date+'T12:00:00');x.setDate(x.getDate()+Number(days));return localDate(x)}
 function showPage(id,btn){
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
  document.getElementById(id).classList.add('active');
  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
  btn.classList.add('active');render();
 }
+function recipeValues(){
+ let ids=['MilkQty','MilkPrice','WaterQty','WaterPrice','SaltQty','SaltPrice','StarterQty','StarterPrice','CupQty','CupPrice','FoilQty','FoilPrice','StrawQty','StrawPrice'];
+ let r={};ids.forEach(k=>r[k]=Number(document.getElementById('r'+k)?.value)||0);return r;
+}
+function recipeCost(){
+ let r=data.recipe||{};
+ let fields=['MilkQty','MilkPrice','WaterQty','WaterPrice','SaltQty','SaltPrice','StarterQty','StarterPrice','CupQty','CupPrice','FoilQty','FoilPrice','StrawQty','StrawPrice'];
+ let complete=fields.every(k=>Number(r[k])>0);
+ if(!complete)return null;
+ return r.MilkQty*r.MilkPrice+r.WaterQty*r.WaterPrice+(r.SaltQty/1000)*r.SaltPrice+(r.StarterQty/1000)*r.StarterPrice+r.CupQty*r.CupPrice+r.FoilQty*r.FoilPrice+r.StrawQty*r.StrawPrice;
+}
+function saveRecipe(){
+ data.recipe=recipeValues();saveData();renderRecipe();
+ alert('Рецепт сақталды.');
+}
+function renderRecipe(){
+ let r=data.recipe||{};
+ Object.keys(r).forEach(k=>{let el=document.getElementById('r'+k);if(el)el.value=r[k]||''});
+ let c=recipeCost();
+ document.getElementById('recipeResult').textContent=c===null?'Бағаларды толық енгізгенде партияның нақты құны есептеледі. Қазір есептік құн: '+money(66*CUP_COST):'1 партияның есептік құны: '+money(c)+' · 1 стакан: '+money(c/66);
+}
 function calculate(){
- let b=Math.max(1,parseInt(document.getElementById('batches').value)||1);
- let c=b*66,rev=c*SHOP_PRICE,cost=c*CUP_COST;
+ let b=Math.max(1,parseInt(document.getElementById('batches').value)||1),c=b*66;
+ let rc=recipeCost(),cost=rc===null?c*CUP_COST:rc*b;
  document.getElementById('liters').textContent=b*20+' л';
  document.getElementById('cups').textContent=c+' дана';
  document.getElementById('leftover').textContent=b*200+' мл';
  document.getElementById('prodCost').textContent=money(cost);
- document.getElementById('profitPreview').textContent='Жоспарлы маржа: '+money(rev-cost);
+ document.getElementById('profitPreview').textContent='Жоспарлы маржа: '+money(c*SHOP_PRICE-cost);
+}
+function consumeBatches(qty){
+ let left=qty;
+ data.batches.sort((a,b)=>(a.expiry||'9999').localeCompare(b.expiry||'9999'));
+ data.batches.forEach(x=>{if(left>0){let n=Math.min(Number(x.remaining)||0,left);x.remaining-=n;left-=n}});
+ data.batches=data.batches.filter(x=>x.remaining>0);
+}
+function addBatch(qty,date,expiry,legacy=false){
+ data.batches.push({id:'b'+Date.now()+Math.random().toString(16).slice(2),date,expiry,remaining:qty,legacy});
+}
+function saveProduction(){
+ let b=Math.max(1,parseInt(document.getElementById('batches').value)||1),c=b*66;
+ let date=document.getElementById('productionDate').value||today();
+ let shelf=Math.max(1,Number(document.getElementById('shelfLife').value)||data.settings.shelfLife||15);
+ let expiry=addDays(date,shelf),rc=recipeCost(),cost=rc===null?c*CUP_COST:rc*b;
+ data.stock+=c;data.produced+=c;
+ addBatch(c,date,expiry);
+ data.production.unshift({date:date+'T12:00:00',productionDate:date,expiry,batches:b,cups:c,cost,unitCost:cost/c});
+ saveData();render();alert('Өндіріс сақталды. Қоймаға '+c+' стакан қосылды. Жарамдылық мерзімі: '+expiry);
 }
 document.getElementById('batches').addEventListener('input',calculate);
 
-function saveProduction(){
- let b=Math.max(1,parseInt(document.getElementById('batches').value)||1),c=b*66;
- data.stock+=c;data.produced+=c;
- data.production.unshift({date:dateNow(),batches:b,cups:c});
- saveData();render();alert('Өндіріс сақталды. Қоймаға '+c+' стакан қосылды.');
-}
-function addShop(){
- data.shops.push({name:'Жаңа дүкен',sent:0,sold:0,paid:0});
- saveData();render();
-}
+function addShop(){data.shops.push({name:'Жаңа дүкен',sent:0,sold:0,paid:0});saveData();render()}
 function updateShop(i,field,value){
  let s=data.shops[i];
- if(field==='name'){s.name=value}
+ if(field==='name')s.name=value;
  else{
   let n=Math.max(0,Math.floor(Number(value)||0));
   if(field==='sent'){
    let diff=n-s.sent;
    if(diff>data.stock){alert('Қоймада жеткілікті стакан жоқ!');render();return}
    if(n<s.sold){alert('Жіберілген сан сатылған саннан аз болмауы керек.');render();return}
-   data.stock-=diff;s.sent=n;
+   if(diff>0){data.stock-=diff;consumeBatches(diff)}
+   if(diff<0){data.stock+=Math.abs(diff);addBatch(Math.abs(diff),today(),addDays(today(),data.settings.shelfLife||15))}
+   s.sent=n;
   }
-  if(field==='sold'){
-   if(n>s.sent){alert('Сатылған сан жіберілген саннан көп болмауы керек.');render();return}
-   s.sold=n;
-  }
+  if(field==='sold'){if(n>s.sent){alert('Сатылған сан жіберілген саннан көп болмауы керек.');render();return}s.sold=n}
  }
  saveData();render();
 }
+function sendDelivery(i){
+ let s=data.shops[i],el=document.getElementById('deliveryQty-'+i),qty=Math.floor(Number(el.value)||0);
+ let note=document.getElementById('deliveryNote-'+i).value.trim();
+ if(qty<=0){alert('Жеткізілетін стакан санын енгіз.');return}
+ if(qty>data.stock){alert('Қоймада жеткілікті өнім жоқ. Қалдық: '+data.stock);return}
+ data.stock-=qty;consumeBatches(qty);s.sent+=qty;
+ data.deliveries.unshift({shop:s.name,qty,note,date:dateNow()});
+ saveData();render();alert('Жеткізу журналына сақталды.');
+}
 function recordShopSale(i){
- let s=data.shops[i];
- let el=document.getElementById('dailySale-'+i);
- let qty=Math.floor(Number(el.value)||0);
+ let s=data.shops[i],qty=Math.floor(Number(document.getElementById('dailySale-'+i).value)||0);
  let available=s.sent-s.sold;
  if(qty<=0){alert('Бүгін сатылған стакан санын енгіз.');return}
  if(qty>available){alert('Дүкенде қалғаны: '+available+' стакан.');return}
- s.sold+=qty;
- data.shopSales.unshift({shop:s.name,shopIndex:i,qty,date:dateNow()});
- saveData();render();
- alert('Күндік сатылым сақталды: '+qty+' стакан.');
+ s.sold+=qty;data.shopSales.unshift({shop:s.name,shopIndex:i,qty,date:dateNow()});
+ saveData();render();alert('Күндік сатылым сақталды: '+qty+' стакан.');
 }
 function addPayment(i){
- let s=data.shops[i],el=document.getElementById('payment-'+i);
- let amount=Math.floor(Number(el.value)||0),debt=s.sold*SHOP_PRICE-s.paid;
+ let s=data.shops[i],amount=Math.floor(Number(document.getElementById('payment-'+i).value)||0),debt=s.sold*SHOP_PRICE-s.paid;
  if(amount<=0){alert('Төлем сомасын енгіз.');return}
  if(amount>debt){alert('Төлем қалған қарыздан көп. Қалған қарыз: '+money(debt));return}
- s.paid+=amount;
- data.payments.unshift({shop:s.name,amount,date:dateNow()});
+ s.paid+=amount;data.payments.unshift({shop:s.name,amount,date:dateNow()});
  saveData();render();alert('Төлем сақталды.');
 }
 function addReturn(i){
  let s=data.shops[i],amount=Math.floor(Number(document.getElementById('return-'+i).value)||0);
- let type=document.getElementById('returnType-'+i).value;
- let available=s.sent-s.sold;
+ let type=document.getElementById('returnType-'+i).value,available=s.sent-s.sold;
  if(amount<=0){alert('Қайтарылған стакан санын енгіз.');return}
  if(amount>available){alert('Дүкендегі қалған тауар: '+available+' стакан.');return}
  s.sent-=amount;
- if(type==='good')data.stock+=amount;
+ if(type==='good'){data.stock+=amount;addBatch(amount,today(),addDays(today(),data.settings.shelfLife||15))}
  else data.damaged+=amount;
  data.returns.unshift({shop:s.name,amount,type,date:dateNow()});
- saveData();render();
- alert(type==='good'?amount+' стакан қоймаға қосылды.':amount+' стакан жарамсыз деп белгіленді.');
+ saveData();render();alert(type==='good'?'Қоймаға қосылды.':'Жарамсыз деп белгіленді.');
 }
 function materialMove(){
- let name=document.getElementById('matName').value.trim();
- let qty=Number(document.getElementById('matQty').value)||0;
- let unit=document.getElementById('matUnit').value.trim()||'дана';
- let action=document.getElementById('matAction').value;
- let cost=Number(document.getElementById('matCost').value)||0;
+ let name=document.getElementById('matName').value.trim(),qty=Number(document.getElementById('matQty').value)||0;
+ let unit=document.getElementById('matUnit').value.trim()||'дана',action=document.getElementById('matAction').value,cost=Number(document.getElementById('matCost').value)||0;
  if(!name||qty<=0){alert('Шикізат атауы мен санын енгіз.');return}
  let m=data.materials.find(x=>x.name.toLowerCase()===name.toLowerCase()&&x.unit===unit);
  if(!m){m={name,unit,qty:0};data.materials.push(m)}
@@ -398,43 +411,48 @@ function materialMove(){
  m.qty+=action==='add'?qty:-qty;
  data.materialMoves.unshift({name,qty,unit,action,cost,date:dateNow()});
  if(action==='add'&&cost>0)data.expenses.unshift({name:'Шикізат сатып алу: '+name,amount:cost,date:dateNow()});
- saveData();render();
- ['matName','matQty','matCost'].forEach(id=>document.getElementById(id).value='');
+ saveData();render();['matName','matQty','matCost'].forEach(id=>document.getElementById(id).value='');
+}
+function rebuildCustomers(){
+ data.customers=[];
+ data.orders.forEach(o=>{
+  let key=o.phone||o.customer||'Клиент';
+  let c=data.customers.find(x=>x.key===key);
+  if(!c){c={key,name:o.customer||'Клиент',phone:o.phone||'',orders:0,total:0,paid:0};data.customers.push(c)}
+  c.orders++;c.total+=(Number(o.qty)||0)*(Number(o.price)||0);c.paid+=Number(o.paid)||0;
+ });
 }
 function addOrder(){
- let customer=document.getElementById('orderCustomer').value.trim()||'Клиент';
- let phone=document.getElementById('orderPhone').value.trim();
- let qty=Math.floor(Number(document.getElementById('orderQty').value)||0);
- let price=Math.floor(Number(document.getElementById('orderPrice').value)||8000);
- let paid=Math.floor(Number(document.getElementById('orderPaid').value)||0);
- let note=document.getElementById('orderNote').value.trim();
+ let customer=document.getElementById('orderCustomer').value.trim()||'Клиент',phone=document.getElementById('orderPhone').value.trim();
+ let qty=Math.floor(Number(document.getElementById('orderQty').value)||0),price=Math.floor(Number(document.getElementById('orderPrice').value)||8000);
+ let paid=Math.floor(Number(document.getElementById('orderPaid').value)||0),note=document.getElementById('orderNote').value.trim();
  if(qty<=0||price<=0){alert('Стакан саны мен бағасын дұрыс енгіз.');return}
  if(qty>data.stock){alert('Қоймада жеткілікті өнім жоқ. Қалдық: '+data.stock);return}
  if(paid<0||paid>qty*price){alert('Төлем сомасын тексер.');return}
- data.stock-=qty;
+ data.stock-=qty;consumeBatches(qty);
  data.orders.unshift({customer,phone,qty,price,paid,note,date:dateNow()});
- saveData();render();alert('Тапсырыс сақталды.');
+ rebuildCustomers();saveData();render();alert('Тапсырыс сақталды.');
  ['orderCustomer','orderPhone','orderQty','orderPaid','orderNote'].forEach(id=>document.getElementById(id).value='');
 }
 function addExpense(){
- let name=document.getElementById('expenseName').value.trim();
- let amount=Number(document.getElementById('expenseAmount').value)||0;
+ let name=document.getElementById('expenseName').value.trim(),amount=Number(document.getElementById('expenseAmount').value)||0;
  if(!name||amount<=0){alert('Шығын атауы мен сомасын енгіз.');return}
- data.expenses.unshift({name,amount,date:dateNow()});
- saveData();render();document.getElementById('expenseName').value='';document.getElementById('expenseAmount').value='';
+ data.expenses.unshift({name,amount,date:dateNow()});saveData();render();
+ document.getElementById('expenseName').value='';document.getElementById('expenseAmount').value='';
 }
 function addIncome(){
- let name=document.getElementById('incomeName').value.trim();
- let amount=Number(document.getElementById('incomeAmount').value)||0;
+ let name=document.getElementById('incomeName').value.trim(),amount=Number(document.getElementById('incomeAmount').value)||0;
  if(!name||amount<=0){alert('Кіріс атауы мен сомасын енгіз.');return}
- data.incomes.unshift({name,amount,date:dateNow()});
- saveData();render();document.getElementById('incomeName').value='';document.getElementById('incomeAmount').value='';
+ data.incomes.unshift({name,amount,date:dateNow()});saveData();render();
+ document.getElementById('incomeName').value='';document.getElementById('incomeAmount').value='';
+}
+function saveSettings(){
+ data.settings.shelfLife=Math.max(1,Number(document.getElementById('defaultShelf').value)||15);
+ saveData();alert('Баптау сақталды.');
 }
 function exportBackup(){
- let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
- let url=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=url;a.download='AYIM_BUSINESS_backup_'+today()+'.json';
- document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+ let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='AYIM_BUSINESS_backup_'+today()+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
  alert('Резервтік көшірме дайын. Файлды телефонға сақта.');
 }
 function importBackup(){
@@ -446,10 +464,8 @@ function importBackup(){
    let restored=JSON.parse(reader.result);
    if(!restored||!Array.isArray(restored.shops)||typeof restored.stock!=='number')throw new Error('bad file');
    if(!confirm('Қазіргі деректердің орнына файлдағы деректер қойылады. Жалғастырасың ба?'))return;
-   data=restored;
-   ['production','payments','returns','materials','materialMoves','shopSales','orders','expenses','incomes'].forEach(k=>{if(!Array.isArray(data[k]))data[k]=[]});
-   if(typeof data.damaged!=='number')data.damaged=0;
-   saveData();render();alert('Деректер қалпына келтірілді.');
+   data=normalize(restored);saveData();rebuildCustomers();saveData();render();
+   alert('Деректер қалпына келтірілді.');
   }catch(e){alert('Файл қате немесе AYIM BUSINESS көшірмесі емес.')}
  };
  reader.readAsText(file);
@@ -457,140 +473,105 @@ function importBackup(){
 function resetData(){
  if(!confirm('Барлық бизнес деректері өшіріледі. Резервтік көшірме бар екеніне көз жеткіз. Жалғастырасың ба?'))return;
  if(!confirm('Соңғы рет раста: барлық деректі өшіру керек пе?'))return;
- data=newData();
- for(let i=1;i<=12;i++)data.shops.push({name:'Дүкен '+i,sent:0,sold:0,paid:0});
+ data=newData();for(let i=1;i<=12;i++)data.shops.push({name:'Дүкен '+i,sent:0,sold:0,paid:0});
  saveData();render();alert('Жаңа бос жүйе дайын.');
 }
 function renderShops(){
  let html='';
  data.shops.forEach((s,i)=>{
   let revenue=s.sold*SHOP_PRICE,debt=revenue-s.paid;
-  html+=`<div class="shop">
-  <h3>${i+1}. ${esc(s.name)}</h3>
+  html+=`<div class="shop"><h3>${i+1}. ${esc(s.name)}</h3>
   <label>Дүкен атауы</label><input value="${esc(s.name)}" onchange="updateShop(${i},'name',this.value)">
-  <label>Жіберілген стакан саны</label><input type="number" min="0" value="${s.sent}" onchange="updateShop(${i},'sent',this.value)">
+  <label>Жіберілген стакан саны (ескі жалпы есеп)</label><input type="number" min="0" value="${s.sent}" onchange="updateShop(${i},'sent',this.value)">
   <label>Сатылған стакан саны (жалпы)</label><input type="number" min="0" value="${s.sold}" onchange="updateShop(${i},'sold',this.value)">
-  <div class="result">Жалпы сатылым: ${money(revenue)}</div>
-  <div class="result">Төленгені: ${money(s.paid)}</div>
-  <div class="result">Қалған қарыз: ${money(debt)}</div>
+  <div class="result">Сатылым: ${money(revenue)}</div><div class="result">Төленгені: ${money(s.paid)}</div><div class="result">Қалған қарыз: ${money(debt)}</div>
   <div class="muted">Дүкендегі қалғаны: ${s.sent-s.sold} стакан</div>
-  <label>Бүгін сатылған стакан саны</label>
-  <input id="dailySale-${i}" type="number" min="1" placeholder="Мысалы: 5">
+  <label>Жаңа жеткізу саны</label><input id="deliveryQty-${i}" type="number" min="1" placeholder="Мысалы: 20">
+  <label>Жеткізу ескертуі</label><input id="deliveryNote-${i}" placeholder="Ескерту">
+  <button class="btn-small green" onclick="sendDelivery(${i})">Жеткізуді сақтау</button>
+  <label>Бүгін сатылған стакан саны</label><input id="dailySale-${i}" type="number" min="1" placeholder="Мысалы: 5">
   <button class="btn-small green" onclick="recordShopSale(${i})">Бүгінгі сатылымды сақтау</button>
   <label>Жаңа төлем сомасы</label><input id="payment-${i}" type="number" min="1" placeholder="Мысалы: 20000">
   <button class="btn-small" onclick="addPayment(${i})">Төлемді сақтау</button>
   <label>Қайтарылған стакан саны</label><input id="return-${i}" type="number" min="1" placeholder="Мысалы: 3">
-  <label>Қайтарылған өнімнің жағдайы</label>
-  <select id="returnType-${i}"><option value="good">Жарамды — қоймаға қосу</option><option value="bad">Жарамсыз — бөлек есептеу</option></select>
-  <button class="btn-small red" onclick="addReturn(${i})">Қайтаруды сақтау</button>
-  </div>`;
+  <label>Қайтарылған өнім жағдайы</label><select id="returnType-${i}"><option value="good">Жарамды — қоймаға қосу</option><option value="bad">Жарамсыз</option></select>
+  <button class="btn-small red" onclick="addReturn(${i})">Қайтаруды сақтау</button></div>`;
  });
  document.getElementById('shopsList').innerHTML=html;
- let sent=total(data.shops,s=>s.sent),sold=total(data.shops,s=>s.sold);
- let debt=total(data.shops,s=>s.sold*SHOP_PRICE-s.paid);
+ let sent=total(data.shops,s=>s.sent),sold=total(data.shops,s=>s.sold),debt=total(data.shops,s=>s.sold*SHOP_PRICE-s.paid);
  document.getElementById('shopCount').textContent=data.shops.length;
- document.getElementById('allSent').textContent=sent;
- document.getElementById('allSold').textContent=sold;
- document.getElementById('allDebt').textContent=money(debt);
+ document.getElementById('allSent').textContent=sent;document.getElementById('allSold').textContent=sold;document.getElementById('allDebt').textContent=money(debt);
+}
+function expiryHtml(){
+ let list=data.batches.filter(b=>!b.legacy&&b.remaining>0&&b.expiry).sort((a,b)=>a.expiry.localeCompare(b.expiry));
+ if(!list.length)return 'Жаңа партиялар бойынша мерзім жазбасы жоқ.';
+ return list.map(b=>{
+  let diff=Math.ceil((new Date(b.expiry+'T12:00:00')-new Date(today()+'T12:00:00'))/86400000);
+  let status=diff<0?'МЕРЗІМІ ӨТКЕН':diff<=3?'ЖАҚЫНДА ӨТЕДІ':'Жарамды';
+  return `<div class="history-item"><b>${b.remaining} стакан</b><br>Өндірілген күні: ${esc(b.date)}<br>Жарамдылық мерзімі: ${esc(b.expiry)}<br><span class="${diff<=3?'warning':''}">${status}${diff>=0?' · '+diff+' күн қалды':''}</span></div>`;
+ }).join('');
 }
 function makeReport(){
- let d=document.getElementById('reportDate').value||today();
- let m=document.getElementById('reportMonth').value||today().slice(0,7);
- let ds=data.shopSales.filter(x=>dayKey(x.date)===d);
- let os=data.orders.filter(x=>dayKey(x.date)===d);
- let ps=data.production.filter(x=>dayKey(x.date)===d);
- let es=data.expenses.filter(x=>dayKey(x.date)===d);
- let shopQty=total(ds,x=>x.qty),directQty=total(os,x=>x.qty);
- let shopMoney=shopQty*SHOP_PRICE,directMoney=total(os,x=>x.qty*x.price);
- let dayPaid=total(data.payments.filter(x=>dayKey(x.date)===d),x=>x.amount)+total(os,x=>x.paid)+total(data.incomes.filter(x=>dayKey(x.date)===d),x=>x.amount);
- let dayCost=(shopQty+directQty)*CUP_COST;
- let dayProfit=shopMoney+directMoney-dayCost-total(es,x=>x.amount);
- document.getElementById('dailyReport').innerHTML=
-  '<b>'+d+'</b><br>Өндіріс: '+total(ps,x=>x.cups)+' стакан ('+total(ps,x=>x.batches*20)+' л)<br>'+
-  'Дүкендер сатылымы: '+shopQty+' стакан · '+money(shopMoney)+'<br>'+
-  'Тікелей тапсырыс: '+directQty+' стакан · '+money(directMoney)+'<br>'+
-  'Түскен ақша: '+money(dayPaid)+'<br>Шығын: '+money(total(es,x=>x.amount))+'<br>'+
-  'Есептік пайда: '+money(dayProfit);
- let ms=data.shopSales.filter(x=>dayKey(x.date).slice(0,7)===m);
- let mo=data.orders.filter(x=>dayKey(x.date).slice(0,7)===m);
- let mp=data.production.filter(x=>dayKey(x.date).slice(0,7)===m);
- let me=data.expenses.filter(x=>dayKey(x.date).slice(0,7)===m);
- let mq=total(ms,x=>x.qty),oq=total(mo,x=>x.qty);
- let mr=mq*SHOP_PRICE+total(mo,x=>x.qty*x.price);
- let mc=(mq+oq)*CUP_COST;
- document.getElementById('monthlyReport').innerHTML=
-  '<b>'+m+'</b><br>Өндіріс: '+total(mp,x=>x.cups)+' стакан<br>'+
-  'Дүкен сатылымы: '+mq+' стакан<br>Тікелей сатылым: '+oq+' стакан<br>'+
-  'Сатылым сомасы: '+money(mr)+'<br>Шығын: '+money(total(me,x=>x.amount))+'<br>'+
-  'Есептік пайда: '+money(mr-mc-total(me,x=>x.amount));
+ let d=document.getElementById('reportDate').value||today(),m=document.getElementById('reportMonth').value||today().slice(0,7);
+ let ds=data.shopSales.filter(x=>dayKey(x.date)===d),os=data.orders.filter(x=>dayKey(x.date)===d),ps=data.production.filter(x=>dayKey(x.date)===d),es=data.expenses.filter(x=>dayKey(x.date)===d);
+ let sq=total(ds,x=>x.qty),dq=total(os,x=>x.qty),sm=sq*SHOP_PRICE,dm=total(os,x=>x.qty*x.price);
+ let income=total(data.payments.filter(x=>dayKey(x.date)===d),x=>x.amount)+total(os,x=>x.paid)+total(data.incomes.filter(x=>dayKey(x.date)===d),x=>x.amount);
+ let cost=total(os,x=>x.qty*(Number(x.unitCost)||CUP_COST))+sq*CUP_COST;
+ document.getElementById('dailyReport').innerHTML='<b>'+d+'</b><br>Өндіріс: '+total(ps,x=>x.cups)+' стакан<br>Дүкен сатылымы: '+sq+' · '+money(sm)+'<br>Тікелей тапсырыс: '+dq+' · '+money(dm)+'<br>Түскен ақша: '+money(income)+'<br>Шығын: '+money(total(es,x=>x.amount))+'<br>Есептік пайда: '+money(sm+dm-cost-total(es,x=>x.amount));
+ let ms=data.shopSales.filter(x=>dayKey(x.date).slice(0,7)===m),mo=data.orders.filter(x=>dayKey(x.date).slice(0,7)===m),mp=data.production.filter(x=>dayKey(x.date).slice(0,7)===m),me=data.expenses.filter(x=>dayKey(x.date).slice(0,7)===m);
+ let mq=total(ms,x=>x.qty),oq=total(mo,x=>x.qty),mr=mq*SHOP_PRICE+total(mo,x=>x.qty*x.price),mc=mq*CUP_COST+total(mo,x=>x.qty*(Number(x.unitCost)||CUP_COST));
+ document.getElementById('monthlyReport').innerHTML='<b>'+m+'</b><br>Өндіріс: '+total(mp,x=>x.cups)+' стакан<br>Дүкен сатылымы: '+mq+'<br>Тікелей сатылым: '+oq+'<br>Сатылым сомасы: '+money(mr)+'<br>Шығын: '+money(total(me,x=>x.amount))+'<br>Есептік пайда: '+money(mr-mc-total(me,x=>x.amount));
 }
 function exportCSV(){
  let rows=[['Күні','Бөлім','Атауы','Саны','Сомасы']];
  data.shopSales.forEach(x=>rows.push([dateText(x.date),'Дүкен сатылымы',x.shop,x.qty,x.qty*SHOP_PRICE]));
+ data.deliveries.forEach(x=>rows.push([dateText(x.date),'Жеткізу',x.shop,x.qty,'']));
  data.orders.forEach(x=>rows.push([dateText(x.date),'Тапсырыс',x.customer+' '+(x.phone||''),x.qty,x.qty*x.price]));
  data.payments.forEach(x=>rows.push([dateText(x.date),'Төлем',x.shop,'',x.amount]));
- data.production.forEach(x=>rows.push([dateText(x.date),'Өндіріс','Партия',x.cups,'']));
+ data.production.forEach(x=>rows.push([dateText(x.date),'Өндіріс','Партия',x.cups,x.cost||'']));
  data.expenses.forEach(x=>rows.push([dateText(x.date),'Шығын',x.name,'',x.amount]));
  data.incomes.forEach(x=>rows.push([dateText(x.date),'Кіріс',x.name,'',x.amount]));
  let csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');
- let blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
- let url=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=url;a.download='AYIM_BUSINESS_report.csv';
- document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+ let blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='AYIM_BUSINESS_report.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
 }
 function render(){
- let shopSold=total(data.shops,s=>s.sold);
- let directSold=total(data.orders,o=>o.qty);
- let sold=shopSold+directSold;
- let shopRevenue=shopSold*SHOP_PRICE;
- let directRevenue=total(data.orders,o=>o.qty*o.price);
- let revenue=shopRevenue+directRevenue;
- let todayKey=today();
- let isToday=x=>dayKey(x.date)===todayKey;
- let todayProduction=total(data.production.filter(isToday),p=>p.batches*20);
- let todayShopSales=total(data.shopSales.filter(isToday),x=>x.qty);
- let todayOrderSales=total(data.orders.filter(isToday),o=>o.qty);
- let todaySold=todayShopSales+todayOrderSales;
+ let shopSold=total(data.shops,s=>s.sold),directSold=total(data.orders,o=>o.qty),sold=shopSold+directSold;
+ let shopRevenue=shopSold*SHOP_PRICE,directRevenue=total(data.orders,o=>o.qty*o.price),revenue=shopRevenue+directRevenue;
+ let isToday=x=>dayKey(x.date)===today(),todayProduction=total(data.production.filter(isToday),p=>p.batches*20);
+ let todayShop=total(data.shopSales.filter(isToday),x=>x.qty),todayOrders=total(data.orders.filter(isToday),x=>x.qty),todaySold=todayShop+todayOrders;
  let todayIncome=total(data.payments.filter(isToday),p=>p.amount)+total(data.orders.filter(isToday),o=>o.paid)+total(data.incomes.filter(isToday),x=>x.amount);
  let todayExpense=total(data.expenses.filter(isToday),x=>x.amount);
- let todayRevenue=todayShopSales*SHOP_PRICE+total(data.orders.filter(isToday),o=>o.qty*o.price);
- let todayProfit=todayRevenue-todaySold*CUP_COST-todayExpense;
+ let todayRevenue=todayShop*SHOP_PRICE+total(data.orders.filter(isToday),o=>o.qty*o.price);
  let paid=total(data.shops,s=>s.paid)+total(data.orders,o=>o.paid)+total(data.incomes,x=>x.amount);
  let debt=shopRevenue+directRevenue-total(data.shops,s=>s.paid)-total(data.orders,o=>o.paid);
  let expenses=total(data.expenses,x=>x.amount);
  let profit=revenue-sold*CUP_COST-expenses+total(data.incomes,x=>x.amount);
  let sent=total(data.shops,s=>s.sent);
+ let todayCost=todaySold*CUP_COST;
+ let expiring=data.batches.filter(b=>!b.legacy&&b.remaining>0&&b.expiry&&b.expiry<=addDays(today(),3));
  document.getElementById('stockCount').textContent=data.stock;
  document.getElementById('producedCount').textContent=data.produced;
  document.getElementById('sentCount').textContent=sent-shopSold;
  document.getElementById('damagedCount').textContent=data.damaged;
  document.getElementById('stockLiters').textContent='Қойма көлемі: '+(data.stock*.3).toFixed(1)+' л';
- document.getElementById('stockWarning').innerHTML=data.stock<66?'<span class="warning">⚠️ Қоймада өнім аз. Келесі партияны жоспарла.</span>':'';
- document.getElementById('revenue').textContent=money(revenue);
- document.getElementById('paidTotal').textContent=money(paid);
- document.getElementById('debtTotal').textContent=money(debt);
- document.getElementById('soldCost').textContent=money(sold*CUP_COST);
- document.getElementById('expenseTotal').textContent=money(expenses);
- document.getElementById('netProfit').textContent=money(profit);
- document.getElementById('todayProduction').textContent=todayProduction+' л';
- document.getElementById('todaySold').textContent=todaySold+' дана';
- document.getElementById('todayIncome').textContent=money(todayIncome);
- document.getElementById('todayExpense').textContent=money(todayExpense);
- document.getElementById('todayProfit').textContent=money(todayProfit);
- document.getElementById('hStock').textContent=data.stock+' дана';
- document.getElementById('hShops').textContent=data.shops.length;
- document.getElementById('hRevenue').textContent=money(revenue);
- document.getElementById('hPaid').textContent=money(paid);
- document.getElementById('hDebt').textContent=money(debt);
- document.getElementById('hProfit').textContent=money(profit);
- document.getElementById('homeInfo').textContent='Өндірілгені: '+data.produced+' стакан · Дүкендерге жіберілгені: '+sent+' · Сатылғаны: '+sold+' стакан';
- document.getElementById('rProduced').textContent=data.produced;
- document.getElementById('rSold').textContent=sold;
- document.getElementById('rShopSold').textContent=shopSold;
- document.getElementById('rDirectSold').textContent=directSold;
- document.getElementById('rReturned').textContent=total(data.returns,r=>r.amount);
- document.getElementById('rDamaged').textContent=data.damaged;
- document.getElementById('productionHistory').innerHTML=data.production.length?data.production.map(p=>`<div class="history-item">${dateText(p.date)}<br>${p.batches} партия · ${p.cups} стакан</div>`).join(''):'Әзірге өндіріс жоқ';
+ document.getElementById('stockWarning').innerHTML=data.stock<66?'<span class="warning">⚠️ Қоймада өнім аз.</span>':'';
+ document.getElementById('revenue').textContent=money(revenue);document.getElementById('paidTotal').textContent=money(paid);
+ document.getElementById('debtTotal').textContent=money(debt);document.getElementById('soldCost').textContent=money(sold*CUP_COST);
+ document.getElementById('expenseTotal').textContent=money(expenses);document.getElementById('netProfit').textContent=money(profit);
+ document.getElementById('todayProduction').textContent=todayProduction+' л';document.getElementById('todaySold').textContent=todaySold+' дана';
+ document.getElementById('todayIncome').textContent=money(todayIncome);document.getElementById('todayExpense').textContent=money(todayExpense);
+ document.getElementById('todayProfit').textContent=money(todayRevenue-todayCost-todayExpense);
+ document.getElementById('hStock').textContent=data.stock+' дана';document.getElementById('hShops').textContent=data.shops.length;
+ document.getElementById('hRevenue').textContent=money(revenue);document.getElementById('hPaid').textContent=money(paid);
+ document.getElementById('hDebt').textContent=money(debt);document.getElementById('hProfit').textContent=money(profit);
+ document.getElementById('homeInfo').textContent='Өндірілгені: '+data.produced+' · Дүкендерге жіберілгені: '+sent+' · Сатылғаны: '+sold+' стакан';
+ document.getElementById('expiringCount').textContent=total(expiring,b=>b.remaining)+' дана';
+ document.getElementById('homeExpiry').innerHTML=expiryHtml();document.getElementById('expiryList').innerHTML=expiryHtml();
+ document.getElementById('rProduced').textContent=data.produced;document.getElementById('rSold').textContent=sold;
+ document.getElementById('rShopSold').textContent=shopSold;document.getElementById('rDirectSold').textContent=directSold;
+ document.getElementById('rReturned').textContent=total(data.returns,r=>r.amount);document.getElementById('rDamaged').textContent=data.damaged;
+ document.getElementById('productionHistory').innerHTML=data.production.length?data.production.map(p=>`<div class="history-item">${dateText(p.date)}<br>${p.batches} партия · ${p.cups} стакан · Құны: ${money(p.cost||p.cups*CUP_COST)}<br>Жарамдылық мерзімі: ${esc(p.expiry||'Ескі жазба')}</div>`).join(''):'Әзірге өндіріс жоқ';
  document.getElementById('paymentHistory').innerHTML=data.payments.length?data.payments.map(p=>`<div class="history-item"><b>${esc(p.shop)}</b><br>${dateText(p.date)}<br>${money(p.amount)}</div>`).join(''):'Әзірге төлем жоқ';
  document.getElementById('returnHistory').innerHTML=data.returns.length?data.returns.map(r=>`<div class="history-item"><b>${esc(r.shop)}</b><br>${dateText(r.date)}<br>${r.amount} стакан · ${r.type==='bad'?'Жарамсыз':'Жарамды'}</div>`).join(''):'Әзірге қайтару жоқ';
  document.getElementById('materialsList').innerHTML=data.materials.length?data.materials.map(m=>`<div class="item"><b>${esc(m.name)}</b><div class="result">${m.qty} ${esc(m.unit)}</div></div>`).join(''):'<p class="muted">Шикізат әлі енгізілмеген</p>';
@@ -598,23 +579,32 @@ function render(){
  document.getElementById('ordersList').innerHTML=data.orders.length?data.orders.map(o=>`<div class="history-item"><b>${esc(o.customer)}</b><br>${esc(o.phone||'')}<br>${dateText(o.date)}<br>${o.qty} стакан × ${money(o.price)}<br>Жалпы: ${money(o.qty*o.price)} · Төленді: ${money(o.paid)} · Қарыз: ${money(o.qty*o.price-o.paid)}<br>${esc(o.note)}</div>`).join(''):'Әзірге тапсырыс жоқ';
  document.getElementById('expenseHistory').innerHTML=data.expenses.length?data.expenses.map(x=>`<div class="history-item">${esc(x.name)}<br>${dateText(x.date)}<br>${money(x.amount)}</div>`).join(''):'Әзірге шығын жоқ';
  document.getElementById('shopRanking').innerHTML=[...data.shops].sort((a,b)=>b.sold-a.sold).map(s=>`<div class="history-item"><b>${esc(s.name)}</b> — ${s.sold} стакан сатты</div>`).join('');
+ document.getElementById('deliveryHistory').innerHTML=data.deliveries.length?data.deliveries.map(x=>`<div class="history-item"><b>${esc(x.shop)}</b><br>${dateText(x.date)}<br>${x.qty} стакан · ${esc(x.note||'')}</div>`).join(''):'Әзірге жаңа жеткізу жоқ';
+ document.getElementById('customersList').innerHTML=data.customers.length?data.customers.map(c=>`<div class="item"><b>${esc(c.name)}</b><br>${esc(c.phone)}<div class="result">${c.orders} тапсырыс · ${money(c.total)}</div><div class="muted">Төленді: ${money(c.paid)} · Қарыз: ${money(c.total-c.paid)}</div></div>`).join(''):'Клиенттер әлі жоқ';
+ document.getElementById('customerCount').textContent=data.customers.length;
+ document.getElementById('customerOrders').textContent=total(data.customers,c=>c.orders);
  document.getElementById('allHistory').innerHTML=
-  [...data.production.map(x=>({date:x.date,label:'Өндіріс: '+x.cups+' стакан'})),
-   ...data.shopSales.map(x=>({date:x.date,label:'Дүкен сатылымы: '+x.shop+' · '+x.qty+' стакан'})),
-   ...data.returns.map(x=>({date:x.date,label:'Қайтару: '+x.amount+' стакан'})),
-   ...data.orders.map(x=>({date:x.date,label:'Тапсырыс: '+x.customer+' · '+x.qty+' стакан'})),
-   ...data.expenses.map(x=>({date:x.date,label:'Шығын: '+x.name+' · '+money(x.amount)}))]
-   .sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,30)
-   .map(x=>`<div class="history-item">${dateText(x.date)}<br>${esc(x.label)}</div>`).join('')||'Әзірге жазба жоқ';
+ [...data.production.map(x=>({date:x.date,label:'Өндіріс: '+x.cups+' стакан'})),
+ ...data.shopSales.map(x=>({date:x.date,label:'Дүкен сатылымы: '+x.shop+' · '+x.qty+' стакан'})),
+ ...data.deliveries.map(x=>({date:x.date,label:'Жеткізу: '+x.shop+' · '+x.qty+' стакан'})),
+ ...data.returns.map(x=>({date:x.date,label:'Қайтару: '+x.amount+' стакан'})),
+ ...data.orders.map(x=>({date:x.date,label:'Тапсырыс: '+x.customer+' · '+x.qty+' стакан'})),
+ ...data.expenses.map(x=>({date:x.date,label:'Шығын: '+x.name+' · '+money(x.amount)}))]
+ .sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,30)
+ .map(x=>`<div class="history-item">${dateText(x.date)}<br>${esc(x.label)}</div>`).join('')||'Әзірге жазба жоқ';
  document.getElementById('recentHistory').innerHTML=document.getElementById('allHistory').innerHTML;
- renderShops();
- makeReport();
+ renderShops();renderRecipe();makeReport();
 }
 document.getElementById('reportDate').value=today();
 document.getElementById('reportMonth').value=today().slice(0,7);
+document.getElementById('productionDate').value=today();
 document.getElementById('reportDate').addEventListener('change',makeReport);
 document.getElementById('reportMonth').addEventListener('change',makeReport);
-loadData();calculate();render();
+document.getElementById('defaultShelf').value=15;
+loadData();
+document.getElementById('defaultShelf').value=data.settings.shelfLife||15;
+document.getElementById('shelfLife').value=data.settings.shelfLife||15;
+calculate();render();
 </script>
 </body>
 </html>
