@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10251d">
+<title>AYIM BUSINESS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f3;color:#17251e;font-family:Arial,sans-serif}
+header{background:#10251d;color:white;padding:24px 20px;border-radius:0 0 22px 22px}
+header h1{margin:0;font-size:25px;letter-spacing:2px}
+header p{color:#b9c9bf;margin:7px 0 0}
+main{padding:18px;max-width:600px;margin:auto}
+h2{font-size:19px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:white;border-radius:15px;padding:17px;box-shadow:0 2px 9px #00000009}
+.card strong{display:block;font-size:23px;margin-top:9px}
+.card small{color:#68776e}
+nav{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}
+button{border:0;border-radius:12px;padding:15px;background:#173d2d;color:white;font-size:15px;font-weight:bold}
+button.active{background:#b58c45}
+input{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;margin:7px 0 12px;font-size:16px}
+.panel{background:white;border-radius:15px;padding:17px;margin-top:15px}
+.hidden{display:none}
+.action{width:100%;margin-top:10px}
+.result{font-weight:bold;color:#17613b}
+</style>
+</head>
+<body>
+<header>
+<h1>AYIM BUSINESS</h1>
+<p>Бизнес басқару жүйесі</p>
+</header>
+<main>
+<section id="home">
+<h2>Басты панель</h2>
+<div class="grid">
+<div class="card"><small>Бүгінгі өндіріс</small><strong id="productionTotal">0</strong><small>стақан</small></div>
+<div class="card"><small>Дүкен саны</small><strong>12</strong><small>сауда нүктесі</small></div>
+<div class="card"><small>Өзіндік құн</small><strong>3 500</strong><small>сум / дана</small></div>
+<div class="card"><small>Сату бағасы</small><strong>5 500</strong><small>сум / дүкенге</small></div>
+</div>
+<nav>
+<button onclick="show('production')">🏭 Өндіріс</button>
+<button onclick="show('shops')">🏪 Дүкендер</button>
+<button onclick="show('stock')">📦 Қойма</button>
+<button onclick="show('finance')">💰 Қаржы</button>
+</nav>
+</section>
+
+<section id="production" class="hidden panel">
+<h2>🏭 Өндіріс</h2>
+<label>Өндірілген стақан саны</label>
+<input id="made" type="number" placeholder="Мысалы: 100">
+<label>Өндіріс күні</label>
+<input id="prodDate" type="date">
+<button class="action" onclick="addProduction()">Сақтау</button>
+<p id="prodMessage" class="result"></p>
+</section>
+
+<section id="shops" class="hidden panel">
+<h2>🏪 Дүкендер</h2>
+<label>Дүкен атауы</label>
+<input id="shopName" placeholder="Дүкен атауы">
+<label>Берілген стақан саны</label>
+<input id="shopQty" type="number" placeholder="Саны">
+<button class="action" onclick="addShop()">Дүкенге тіркеу</button>
+<div id="shopList"></div>
+</section>
+
+<section id="stock" class="hidden panel">
+<h2>📦 Қойма</h2>
+<p>Өндірістен түскен жалпы өнім:</p>
+<strong id="stockTotal">0 стақан</strong>
+</section>
+
+<section id="finance" class="hidden panel">
+<h2>💰 Қаржы</h2>
+<p>Дүкенге сату бағасы: 5 500 сум</p>
+<p>Өзіндік құн: 3 500 сум</p>
+<p>Бір стақаннан жоспарлы пайда: 2 000 сум</p>
+<strong id="profit">Пайда: 0 сум</strong>
+</section>
+</main>
+<script>
+let total=0, shops=[];
+function show(id){
+document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+}
+function addProduction(){
+let n=Number(document.getElementById('made').value);
+if(n<=0)return alert('Санын дұрыс енгізіңіз');
+total+=n;
+document.getElementById('productionTotal').textContent=total;
+document.getElementById('stockTotal').textContent=total+' стақан';
+document.getElementById('profit').textContent='Жоспарлы пайда: '+(total*2000).toLocaleString('ru-RU')+' сум';
+document.getElementById('prodMessage').textContent='Өндіріс сақталды!';
+document.getElementById('made').value='';
+}
+function addShop(){
+let name=document.getElementById('shopName').value;
+let qty=Number(document.getElementById('shopQty').value);
+if(!name||qty<=0)return alert('Мәліметтерді толтырыңыз');
+shops.push({name,qty});
+document.getElementById('shopList').innerHTML=shops.map(s=>'<div class="panel">'+s.name+' — '+s.qty+' стақан</div>').join('');
+document.getElementById('shopName').value='';
+document.getElementById('shopQty').value='';
+}
+</script>
+</body>
+</html>
