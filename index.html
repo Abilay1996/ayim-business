@@ -499,6 +499,11 @@ function render(){
  document.getElementById('soldCost').textContent=money(sold*CUP_COST);
  document.getElementById('expenseTotal').textContent=money(expenses);
  document.getElementById('netProfit').textContent=money(profit);
+ document.getElementById('todayProduction').textContent=todayProduction+' л';
+ document.getElementById('todaySold').textContent=todaySold+' дана';
+ document.getElementById('todayIncome').textContent=money(todayIncome);
+ document.getElementById('todayExpense').textContent=money(todayExpense);
+ document.getElementById('todayProfit').textContent=money(todayProfit);
  document.getElementById('hStock').textContent=data.stock+' дана';
  document.getElementById('hShops').textContent=data.shops.length;
  document.getElementById('hRevenue').textContent=money(revenue);
