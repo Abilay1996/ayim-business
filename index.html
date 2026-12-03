@@ -11,8 +11,8 @@
 body{margin:0;background:#101b17;color:#f4f5f2;font-family:Arial,sans-serif;padding:18px}
 header{padding:12px 0 20px}
 h1{color:#d7bd83;font-size:27px;margin:0}
-.sub{color:#9da99f;font-size:13px;margin-top:6px}
-nav{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:18px}
+.sub,.muted{color:#9da99f;font-size:13px}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:18px 0}
 nav button,.btn{border:0;border-radius:12px;padding:13px;background:#26372f;color:white;font-size:14px}
 nav button.active,.btn{background:#c5a66a;color:#172019;font-weight:bold}
 .card{background:#1b2922;padding:16px;border-radius:16px;margin-bottom:13px}
@@ -20,17 +20,16 @@ h2{font-size:19px;margin:0 0 15px;color:#e0c58e}
 h3{font-size:15px;margin:0 0 10px}
 label{display:block;color:#aeb9b0;font-size:13px;margin:10px 0 5px}
 input{width:100%;padding:12px;border:1px solid #405248;border-radius:9px;background:#101b17;color:white;font-size:16px}
-button{cursor:pointer}
 .stat{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .stat div{background:#26372f;border-radius:11px;padding:12px}
 .stat small{display:block;color:#aeb9b0;font-size:12px;margin-bottom:7px}
-.stat strong{font-size:18px;color:#e0c58e}
+.stat strong{font-size:17px;color:#e0c58e}
 .shop{border:1px solid #35483e;border-radius:12px;padding:13px;margin:12px 0}
 .shop input{margin-bottom:7px}
-.muted{color:#9da99f;font-size:12px;line-height:1.6}
 .result{color:#e0c58e;font-weight:bold;margin:8px 0}
-button:disabled{opacity:.5}
 .page{display:none}.page.active{display:block}
+.history-item{border-bottom:1px solid #35483e;padding:10px 0;font-size:13px;line-height:1.6}
+.btn-small{border:0;border-radius:9px;padding:11px;background:#c5a66a;color:#172019;font-weight:bold;width:100%;margin:5px 0}
 </style>
 </head>
 <body>
@@ -71,11 +70,11 @@ button:disabled{opacity:.5}
 <h2>Дүкендер есебі</h2>
 <div class="stat">
 <div><small>Дүкен саны</small><strong id="shopCount">12</strong></div>
-<div><small>Барлық жіберілгені</small><strong id="allSent">0</strong></div>
-<div><small>Барлық сатылғаны</small><strong id="allSold">0</strong></div>
+<div><small>Жіберілгені</small><strong id="allSent">0</strong></div>
+<div><small>Сатылғаны</small><strong id="allSold">0</strong></div>
 <div><small>Жалпы қарыз</small><strong id="allDebt">0</strong></div>
 </div>
-<p class="muted">Баға: дүкенге 5 500 сум / 1 стакан</p>
+<p class="muted">Дүкенге сату бағасы: 5 500 сум / стакан</p>
 <div id="shopsList"></div>
 <button class="btn" onclick="addShop()">+ Дүкен қосу</button>
 </div>
@@ -88,9 +87,8 @@ button:disabled{opacity:.5}
 <div><small>Қоймадағы стакан</small><strong id="stockCount">0</strong></div>
 <div><small>Өндірілгені</small><strong id="producedCount">0</strong></div>
 <div><small>Дүкендерге жіберілгені</small><strong id="sentCount">0</strong></div>
-<div><small>Қалған айран</small><strong id="stockLiters">0 л</strong></div>
+<div><small>Қалған көлем</small><strong id="stockLiters">0 л</strong></div>
 </div>
-<p class="muted">Қоймадағы қалдық өндіріс пен дүкендерге жіберілген сан бойынша автоматты есептеледі.</p>
 </div>
 </section>
 
@@ -101,10 +99,13 @@ button:disabled{opacity:.5}
 <div><small>Сатылым сомасы</small><strong id="revenue">0</strong></div>
 <div><small>Түскен ақша</small><strong id="paidTotal">0</strong></div>
 <div><small>Дүкендердің қарызы</small><strong id="debtTotal">0</strong></div>
-<div><small>Сатылған өнімнің өзіндік құны</small><strong id="soldCost">0</strong></div>
+<div><small>Өзіндік құн</small><strong id="soldCost">0</strong></div>
 </div>
 <p class="result" id="netProfit">Есептік пайда: 0 сум</p>
-<p class="muted">Пайда сатылған стакандар бойынша есептеледі: сатылым сомасы минус сатылған өнімнің өзіндік құны.</p>
+</div>
+<div class="card">
+<h2>Төлем тарихы</h2>
+<div id="paymentHistory" class="muted">Әзірге төлем жоқ</div>
 </div>
 </section>
 
@@ -117,12 +118,17 @@ let data;
 function loadData(){
  try{data=JSON.parse(localStorage.getItem(KEY));}catch(e){}
  if(!data || !Array.isArray(data.shops)){
-  data={stock:0,produced:0,production:[],shops:[]};
-  for(let i=1;i<=12;i++){
-   data.shops.push({name:'Дүкен '+i,sent:0,sold:0,paid:0});
-  }
-  saveData();
+  data={stock:0,produced:0,production:[],shops:[],payments:[]};
+  for(let i=1;i<=12;i++)data.shops.push({name:'Дүкен '+i,sent:0,sold:0,paid:0});
  }
+ if(!Array.isArray(data.production))data.production=[];
+ if(!Array.isArray(data.payments))data.payments=[];
+ data.shops.forEach(s=>{
+  if(typeof s.paid!=='number')s.paid=0;
+  if(typeof s.sent!=='number')s.sent=0;
+  if(typeof s.sold!=='number')s.sold=0;
+ });
+ saveData();
 }
 function saveData(){localStorage.setItem(KEY,JSON.stringify(data));}
 function money(n){return Math.round(n).toLocaleString('ru-RU')+' сум';}
@@ -141,7 +147,7 @@ function calculate(){
  let liters=b*20,cups=b*66,cost=cups*CUP_COST,revenue=cups*SALE_PRICE;
  document.getElementById('liters').textContent=liters+' л';
  document.getElementById('cups').textContent=cups+' дана';
- document.getElementById('leftover').textContent=(b*200)+' мл';
+ document.getElementById('leftover').textContent=b*200+' мл';
  document.getElementById('cost').textContent=money(cost);
  document.getElementById('profitPreview').textContent='Жоспарлы пайда: '+money(revenue-cost);
 }
@@ -177,12 +183,25 @@ function updateShop(i,field,value){
    if(n>s.sent){alert('Сатылған сан жіберілген саннан көп болмауы керек.');render();return;}
    s.sold=n;
   }
-  if(field==='paid'){
-   if(n>s.sold*SALE_PRICE){alert('Төлем сатылым сомасынан көп болмауы керек.');render();return;}
-   s.paid=n;
-  }
  }
  saveData();render();
+}
+
+function addPayment(i){
+ let s=data.shops[i];
+ let input=document.getElementById('payment-'+i);
+ let amount=Math.floor(Number(input.value)||0);
+ let debt=s.sold*SALE_PRICE-s.paid;
+ if(amount<=0){alert('Төлем сомасын енгіз.');return;}
+ if(amount>debt){alert('Төлем қалған қарыздан көп болмауы керек. Қалған қарыз: '+money(debt));return;}
+ s.paid+=amount;
+ data.payments.unshift({
+  shop:s.name,
+  amount:amount,
+  date:new Date().toLocaleString('kk-KZ')
+ });
+ saveData();render();
+ alert('Төлем сақталды: '+money(amount));
 }
 
 function renderShops(){
@@ -197,11 +216,13 @@ function renderShops(){
   <input type="number" min="0" value="${s.sent}" onchange="updateShop(${i},'sent',this.value)">
   <label>Сатылған стакан саны</label>
   <input type="number" min="0" value="${s.sold}" onchange="updateShop(${i},'sold',this.value)">
-  <label>Түскен ақша (сум)</label>
-  <input type="number" min="0" value="${s.paid}" onchange="updateShop(${i},'paid',this.value)">
   <div class="result">Сатылым: ${money(revenue)}</div>
-  <div class="result">Қарыз: ${money(debt)}</div>
+  <div class="result">Төленгені: ${money(s.paid)}</div>
+  <div class="result">Қалған қарыз: ${money(debt)}</div>
   <div class="muted">Дүкенде қалғаны: ${s.sent-s.sold} стакан</div>
+  <label>Жаңа төлем сомасы</label>
+  <input id="payment-${i}" type="number" min="1" placeholder="Мысалы: 20000">
+  <button class="btn-small" onclick="addPayment(${i})">Төлемді сақтау</button>
   </div>`;
  });
  document.getElementById('shopsList').innerHTML=html;
@@ -222,7 +243,7 @@ function render(){
  document.getElementById('stockCount').textContent=data.stock;
  document.getElementById('producedCount').textContent=data.produced;
  document.getElementById('sentCount').textContent=sent;
- document.getElementById('stockLiters').textContent=(data.stock*0.3).toFixed(1)+' л';
+ document.getElementById('stockLiters').textContent=(data.stock*.3).toFixed(1)+' л';
  document.getElementById('revenue').textContent=money(revenue);
  document.getElementById('paidTotal').textContent=money(paid);
  document.getElementById('debtTotal').textContent=money(revenue-paid);
@@ -231,6 +252,9 @@ function render(){
  document.getElementById('productionHistory').innerHTML=data.production.length
   ?data.production.map(p=>`<p>${safe(p.date)} — ${p.batches} партия, ${p.cups} стакан</p>`).join('')
   :'Әзірге өндіріс жоқ';
+ document.getElementById('paymentHistory').innerHTML=data.payments.length
+  ?data.payments.map(p=>`<div class="history-item"><b>${safe(p.shop)}</b><br>${safe(p.date)}<br><span class="result">+ ${money(p.amount)}</span></div>`).join('')
+  :'Әзірге төлем жоқ';
  renderShops();
 }
 loadData();calculate();render();
