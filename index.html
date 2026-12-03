@@ -30,6 +30,7 @@ input{width:100%;padding:12px;border:1px solid #405248;border-radius:9px;backgro
 .page{display:none}.page.active{display:block}
 .history-item{border-bottom:1px solid #35483e;padding:10px 0;font-size:13px;line-height:1.6}
 .btn-small{border:0;border-radius:9px;padding:11px;background:#c5a66a;color:#172019;font-weight:bold;width:100%;margin:5px 0}
+.return-btn{background:#526b5c;color:white}
 </style>
 </head>
 <body>
@@ -86,9 +87,14 @@ input{width:100%;padding:12px;border:1px solid #405248;border-radius:9px;backgro
 <div class="stat">
 <div><small>Қоймадағы стакан</small><strong id="stockCount">0</strong></div>
 <div><small>Өндірілгені</small><strong id="producedCount">0</strong></div>
-<div><small>Дүкендерге жіберілгені</small><strong id="sentCount">0</strong></div>
-<div><small>Қалған көлем</small><strong id="stockLiters">0 л</strong></div>
+<div><small>Дүкендердегі қалдық</small><strong id="sentCount">0</strong></div>
+<div><small>Қойма көлемі</small><strong id="stockLiters">0 л</strong></div>
 </div>
+<p class="muted">Қайтарылған өнім қоймаға автоматты қосылады.</p>
+</div>
+<div class="card">
+<h2>Қайтару тарихы</h2>
+<div id="returnHistory" class="muted">Әзірге қайтару жоқ</div>
 </div>
 </section>
 
@@ -118,11 +124,12 @@ let data;
 function loadData(){
  try{data=JSON.parse(localStorage.getItem(KEY));}catch(e){}
  if(!data || !Array.isArray(data.shops)){
-  data={stock:0,produced:0,production:[],shops:[],payments:[]};
+  data={stock:0,produced:0,production:[],shops:[],payments:[],returns:[]};
   for(let i=1;i<=12;i++)data.shops.push({name:'Дүкен '+i,sent:0,sold:0,paid:0});
  }
  if(!Array.isArray(data.production))data.production=[];
  if(!Array.isArray(data.payments))data.payments=[];
+ if(!Array.isArray(data.returns))data.returns=[];
  data.shops.forEach(s=>{
   if(typeof s.paid!=='number')s.paid=0;
   if(typeof s.sent!=='number')s.sent=0;
@@ -189,19 +196,34 @@ function updateShop(i,field,value){
 
 function addPayment(i){
  let s=data.shops[i];
- let input=document.getElementById('payment-'+i);
- let amount=Math.floor(Number(input.value)||0);
+ let amount=Math.floor(Number(document.getElementById('payment-'+i).value)||0);
  let debt=s.sold*SALE_PRICE-s.paid;
  if(amount<=0){alert('Төлем сомасын енгіз.');return;}
  if(amount>debt){alert('Төлем қалған қарыздан көп болмауы керек. Қалған қарыз: '+money(debt));return;}
  s.paid+=amount;
- data.payments.unshift({
+ data.payments.unshift({shop:s.name,amount:amount,date:new Date().toLocaleString('kk-KZ')});
+ saveData();render();
+ alert('Төлем сақталды: '+money(amount));
+}
+
+function addReturn(i){
+ let s=data.shops[i];
+ let amount=Math.floor(Number(document.getElementById('return-'+i).value)||0);
+ let available=s.sent-s.sold;
+ if(amount<=0){alert('Қайтарылған стакан санын енгіз.');return;}
+ if(amount>available){
+  alert('Қайтарылатын сан дүкендегі қалған тауардан көп. Қолжетімді саны: '+available);
+  return;
+ }
+ s.sent-=amount;
+ data.stock+=amount;
+ data.returns.unshift({
   shop:s.name,
   amount:amount,
   date:new Date().toLocaleString('kk-KZ')
  });
  saveData();render();
- alert('Төлем сақталды: '+money(amount));
+ alert(amount+' стакан қоймаға қайтарылды.');
 }
 
 function renderShops(){
@@ -219,10 +241,13 @@ function renderShops(){
   <div class="result">Сатылым: ${money(revenue)}</div>
   <div class="result">Төленгені: ${money(s.paid)}</div>
   <div class="result">Қалған қарыз: ${money(debt)}</div>
-  <div class="muted">Дүкенде қалғаны: ${s.sent-s.sold} стакан</div>
+  <div class="muted">Дүкендегі қалғаны: ${s.sent-s.sold} стакан</div>
   <label>Жаңа төлем сомасы</label>
   <input id="payment-${i}" type="number" min="1" placeholder="Мысалы: 20000">
   <button class="btn-small" onclick="addPayment(${i})">Төлемді сақтау</button>
+  <label>Қайтарылған стакан саны</label>
+  <input id="return-${i}" type="number" min="1" placeholder="Мысалы: 3">
+  <button class="btn-small return-btn" onclick="addReturn(${i})">Қайтаруды сақтау</button>
   </div>`;
  });
  document.getElementById('shopsList').innerHTML=html;
@@ -255,6 +280,9 @@ function render(){
  document.getElementById('paymentHistory').innerHTML=data.payments.length
   ?data.payments.map(p=>`<div class="history-item"><b>${safe(p.shop)}</b><br>${safe(p.date)}<br><span class="result">+ ${money(p.amount)}</span></div>`).join('')
   :'Әзірге төлем жоқ';
+ document.getElementById('returnHistory').innerHTML=data.returns.length
+  ?data.returns.map(r=>`<div class="history-item"><b>${safe(r.shop)}</b><br>${safe(r.date)}<br><span class="result">${r.amount} стакан қайтарылды</span></div>`).join('')
+  :'Әзірге қайтару жоқ';
  renderShops();
 }
 loadData();calculate();render();
