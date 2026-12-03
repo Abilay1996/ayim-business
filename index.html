@@ -15,16 +15,15 @@ header p{color:#b9c9bf;margin:7px 0 0}
 main{padding:18px;max-width:600px;margin:auto}
 h2{font-size:19px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.card{background:white;border-radius:15px;padding:17px;box-shadow:0 2px 9px #00000009}
+.card,.panel{background:white;border-radius:15px;padding:17px;box-shadow:0 2px 9px #00000009}
 .card strong{display:block;font-size:23px;margin-top:9px}
 .card small{color:#68776e}
-nav{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
 button{border:0;border-radius:12px;padding:15px;background:#173d2d;color:white;font-size:15px;font-weight:bold}
-button.active{background:#b58c45}
 input{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;margin:7px 0 12px;font-size:16px}
-.panel{background:white;border-radius:15px;padding:17px;margin-top:15px}
-.hidden{display:none}
 .action{width:100%;margin-top:10px}
+.hidden{display:none}
+.stat{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #eee;gap:8px}
 .result{font-weight:bold;color:#17613b}
 </style>
 </head>
@@ -37,10 +36,10 @@ input{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;margin:7p
 <section id="home">
 <h2>Басты панель</h2>
 <div class="grid">
-<div class="card"><small>Бүгінгі өндіріс</small><strong id="productionTotal">0</strong><small>стақан</small></div>
-<div class="card"><small>Дүкен саны</small><strong>12</strong><small>сауда нүктесі</small></div>
-<div class="card"><small>Өзіндік құн</small><strong>3 500</strong><small>сум / дана</small></div>
-<div class="card"><small>Сату бағасы</small><strong>5 500</strong><small>сум / дүкенге</small></div>
+<div class="card"><small>Өндірілген стақан</small><strong id="totalCups">0</strong></div>
+<div class="card"><small>Дүкен саны</small><strong>12</strong></div>
+<div class="card"><small>Өзіндік құн</small><strong>3 500</strong><small>сум / стақан</small></div>
+<div class="card"><small>Дүкен бағасы</small><strong>5 500</strong><small>сум / стақан</small></div>
 </div>
 <nav>
 <button onclick="show('production')">🏭 Өндіріс</button>
@@ -51,13 +50,17 @@ input{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;margin:7p
 </section>
 
 <section id="production" class="hidden panel">
-<h2>🏭 Өндіріс</h2>
-<label>Өндірілген стақан саны</label>
-<input id="made" type="number" placeholder="Мысалы: 100">
-<label>Өндіріс күні</label>
-<input id="prodDate" type="date">
-<button class="action" onclick="addProduction()">Сақтау</button>
-<p id="prodMessage" class="result"></p>
+<h2>🏭 Өндіріс есебі</h2>
+<label>Өндіріс партиясының саны</label>
+<input id="batches" type="number" min="1" value="1" oninput="calculate()">
+<div class="stat"><span>Дайын айран</span><b id="liters">20 л</b></div>
+<div class="stat"><span>300 мл стақан</span><b id="cups">66 дана</b></div>
+<div class="stat"><span>Қалған айран</span><b id="leftover">200 мл</b></div>
+<div class="stat"><span>Өзіндік құн</span><b id="cost">231 000 сум</b></div>
+<div class="stat"><span>Сату түсімі</span><b id="revenue">363 000 сум</b></div>
+<div class="stat"><span>Жоспарлы пайда</span><b id="profit" class="result">132 000 сум</b></div>
+<button class="action" onclick="saveProduction()">Өндірісті сақтау</button>
+<p id="message" class="result"></p>
 </section>
 
 <section id="shops" class="hidden panel">
@@ -72,43 +75,81 @@ input{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;margin:7p
 
 <section id="stock" class="hidden panel">
 <h2>📦 Қойма</h2>
-<p>Өндірістен түскен жалпы өнім:</p>
-<strong id="stockTotal">0 стақан</strong>
+<div class="stat"><span>Жалпы өндірілген</span><b id="stockTotal">0 дана</b></div>
+<div class="stat"><span>Дүкендерге берілген</span><b id="sentTotal">0 дана</b></div>
+<div class="stat"><span>Қоймада қалған</span><b id="remaining">0 дана</b></div>
 </section>
 
 <section id="finance" class="hidden panel">
 <h2>💰 Қаржы</h2>
-<p>Дүкенге сату бағасы: 5 500 сум</p>
-<p>Өзіндік құн: 3 500 сум</p>
-<p>Бір стақаннан жоспарлы пайда: 2 000 сум</p>
-<strong id="profit">Пайда: 0 сум</strong>
+<div class="stat"><span>Өндіріс шығыны</span><b id="financeCost">0 сум</b></div>
+<div class="stat"><span>Дүкенге сату түсімі</span><b id="financeRevenue">0 сум</b></div>
+<div class="stat"><span>Жоспарлы пайда</span><b id="financeProfit">0 сум</b></div>
 </section>
 </main>
 <script>
-let total=0, shops=[];
+const saved=JSON.parse(localStorage.getItem('ayimData')||'{}');
+let totalCups=saved.totalCups||0;
+let totalCost=saved.totalCost||0;
+let totalRevenue=saved.totalRevenue||0;
+let shops=saved.shops||[];
+let sent=shops.reduce((a,s)=>a+s.qty,0);
+
+function money(n){return Math.round(n).toLocaleString('ru-RU')+' сум'}
 function show(id){
 document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
 document.getElementById(id).classList.remove('hidden');
 }
-function addProduction(){
-let n=Number(document.getElementById('made').value);
-if(n<=0)return alert('Санын дұрыс енгізіңіз');
-total+=n;
-document.getElementById('productionTotal').textContent=total;
-document.getElementById('stockTotal').textContent=total+' стақан';
-document.getElementById('profit').textContent='Жоспарлы пайда: '+(total*2000).toLocaleString('ru-RU')+' сум';
-document.getElementById('prodMessage').textContent='Өндіріс сақталды!';
-document.getElementById('made').value='';
+function calculate(){
+let b=Math.max(1,Math.floor(Number(document.getElementById('batches').value)||1));
+let cups=b*66;
+let cost=cups*3500;
+let revenue=cups*5500;
+document.getElementById('liters').textContent=b*20+' л';
+document.getElementById('cups').textContent=cups+' дана';
+document.getElementById('leftover').textContent=b*200+' мл';
+document.getElementById('cost').textContent=money(cost);
+document.getElementById('revenue').textContent=money(revenue);
+document.getElementById('profit').textContent=money(revenue-cost);
+}
+function saveProduction(){
+let b=Math.max(1,Math.floor(Number(document.getElementById('batches').value)||1));
+totalCups+=b*66;
+totalCost+=b*66*3500;
+totalRevenue+=b*66*5500;
+persist();
+update();
+document.getElementById('message').textContent='Өндіріс сәтті сақталды!';
 }
 function addShop(){
-let name=document.getElementById('shopName').value;
-let qty=Number(document.getElementById('shopQty').value);
-if(!name||qty<=0)return alert('Мәліметтерді толтырыңыз');
+let name=document.getElementById('shopName').value.trim();
+let qty=Math.floor(Number(document.getElementById('shopQty').value));
+if(!name||qty<=0)return alert('Деректерді дұрыс енгізіңіз');
+if(qty>totalCups-sent)return alert('Қоймада өнім жеткіліксіз');
 shops.push({name,qty});
-document.getElementById('shopList').innerHTML=shops.map(s=>'<div class="panel">'+s.name+' — '+s.qty+' стақан</div>').join('');
+sent+=qty;
+persist();
+update();
 document.getElementById('shopName').value='';
 document.getElementById('shopQty').value='';
 }
+function persist(){
+localStorage.setItem('ayimData',JSON.stringify({totalCups,totalCost,totalRevenue,shops}));
+}
+function update(){
+sent=shops.reduce((a,s)=>a+s.qty,0);
+document.getElementById('totalCups').textContent=totalCups;
+document.getElementById('stockTotal').textContent=totalCups+' дана';
+document.getElementById('sentTotal').textContent=sent+' дана';
+document.getElementById('remaining').textContent=(totalCups-sent)+' дана';
+document.getElementById('financeCost').textContent=money(totalCost);
+document.getElementById('financeRevenue').textContent=money(totalRevenue);
+document.getElementById('financeProfit').textContent=money(totalRevenue-totalCost);
+document.getElementById('shopList').innerHTML=shops.map(s=>'<div class="stat"><span>'+s.name+'</span><b>'+s.qty+' дана</b></div>').join('');
+}
+calculate();
+update();
 </script>
 </body>
 </html>
+
