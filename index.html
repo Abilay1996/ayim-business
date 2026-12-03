@@ -808,6 +808,358 @@ calculate();render();
 })();
 
 /* ===== END AYIM BUSINESS V3.0 ADDITIONS ===== */
+
+/* ===== AYIM BUSINESS V4.0 FULL ADDITIONS ===== */
+(function(){
+  const style=document.createElement('style');
+  style.textContent=`
+    .v4-search{width:100%;padding:13px;border:1px solid #526b5c;border-radius:10px;background:#101b17;color:white;font-size:16px}
+    .v4-progress{height:12px;background:#101b17;border-radius:20px;overflow:hidden;margin:10px 0}
+    .v4-progress span{display:block;height:100%;background:#c5a66a;width:0}
+    .v4-action{display:flex;gap:6px;margin-top:7px}
+    .v4-action button{flex:1}
+  `;
+  document.head.appendChild(style);
+
+  // Жаңа деректер өрістері — ескілеріне тимейді
+  if(!Array.isArray(data.directPayments))data.directPayments=[];
+  if(!Array.isArray(data.auditLog))data.auditLog=[];
+  if(!data.settings)data.settings={shelfLife:15};
+  if(!data.settings.dailyGoal)data.settings.dailyGoal=100;
+
+  // Күн сайынғы автоматты жергілікті көшірме
+  const originalSave=saveData;
+  saveData=function(){
+    originalSave();
+    try{
+      const key='ayimBusinessAutoBackupV4';
+      const day=today();
+      if(localStorage.getItem(key+'Date')!==day){
+        localStorage.setItem(key,JSON.stringify(data));
+        localStorage.setItem(key+'Date',day);
+      }
+    }catch(e){}
+  };
+
+  // Өзіндік құнның орташа есебі
+  function averageUnitCost(){
+    const valid=data.production.filter(p=>Number(p.cups)>0);
+    if(!valid.length)return CUP_COST;
+    const cups=total(valid,p=>Number(p.cups)||0);
+    const cost=total(valid,p=>Number(p.cost)||((Number(p.cups)||0)*CUP_COST));
+    return cups>0?cost/cups:CUP_COST;
+  }
+
+  // Қаржы бөліміне жаңа мүмкіндіктер
+  const finance=document.getElementById('finance');
+
+  const debtCard=document.createElement('div');
+  debtCard.className='card';
+  debtCard.innerHTML=`
+    <h2>💳 Тікелей клиент қарызын өтеу</h2>
+    <label>Клиент тапсырысын таңда</label>
+    <select id="v4DebtOrder"></select>
+    <div id="v4DebtInfo" class="notice">Тапсырысты таңда.</div>
+    <label>Төлем сомасы</label>
+    <input id="v4DebtAmount" type="number" min="1" placeholder="Мысалы: 40000">
+    <button class="btn" onclick="v4PayDirectDebt()">Төлемді қабылдау</button>
+    <h3>Тікелей клиент төлемдері</h3>
+    <div id="v4DirectPayments"></div>`;
+  finance.appendChild(debtCard);
+
+  // Сату мақсаты
+  const goalCard=document.createElement('div');
+  goalCard.className='card';
+  goalCard.innerHTML=`
+    <h2>🎯 Күндік сату мақсаты</h2>
+    <label>Күндік мақсат (стакан)</label>
+    <input id="v4DailyGoal" type="number" min="1">
+    <button class="btn-small green" onclick="v4SaveGoal()">Мақсатты сақтау</button>
+    <div id="v4GoalResult" class="result"></div>
+    <div class="v4-progress"><span id="v4GoalBar"></span></div>`;
+  document.getElementById('home').appendChild(goalCard);
+
+  // Іздеу жүйесі
+  const searchCard=document.createElement('div');
+  searchCard.className='card';
+  searchCard.innerHTML=`
+    <h2>🔎 Бизнес бойынша іздеу</h2>
+    <input class="v4-search" id="v4Search" placeholder="Дүкен, клиент, телефон, шығын...">
+    <div id="v4SearchResults" class="muted">Іздеу үшін сөз енгіз.</div>`;
+  document.getElementById('home').appendChild(searchCard);
+
+  // Ескертулер
+  const alertCard=document.createElement('div');
+  alertCard.className='card';
+  alertCard.innerHTML=`
+    <h2>🔔 Бизнес ескертулері</h2>
+    <div id="v4Alerts"></div>`;
+  document.getElementById('home').appendChild(alertCard);
+
+  // Қаржы аналитикасы
+  const analyticsCard=document.createElement('div');
+  analyticsCard.className='card';
+  analyticsCard.innerHTML=`
+    <h2>📈 Қосымша аналитика</h2>
+    <div class="stat">
+      <div><small>Орташа өзіндік құн</small><strong id="v4UnitCost">0</strong></div>
+      <div><small>Дүкен пайдасы</small><strong id="v4ShopProfit">0</strong></div>
+      <div><small>Тікелей пайда</small><strong id="v4DirectProfit">0</strong></div>
+      <div><small>Апталық сатылым</small><strong id="v4WeekSales">0</strong></div>
+    </div>
+    <h3 style="margin-top:15px">Дүкендердің пайдасы</h3>
+    <div id="v4ShopProfits"></div>`;
+  document.getElementById('reports').appendChild(analyticsCard);
+
+  // Жазбаларды басқару
+  const manageCard=document.createElement('div');
+  manageCard.className='card';
+  manageCard.innerHTML=`
+    <h2>✏️ Жазбаларды өңдеу</h2>
+    <p class="notice">Бұл жерде шығындар мен қосымша кірістерді түзетуге немесе жоюға болады. Өндіріс, жеткізу және сатылым тарихы бөлек сақталады.</p>
+    <h3>Шығындарды басқару</h3>
+    <div id="v4ExpenseManage"></div>
+    <h3 style="margin-top:15px">Қосымша кірістерді басқару</h3>
+    <div id="v4IncomeManage"></div>`;
+  document.getElementById('finance').appendChild(manageCard);
+
+  // Автоматты көшірме туралы ақпарат
+  const backupCard=document.createElement('div');
+  backupCard.className='card';
+  backupCard.innerHTML=`
+    <h2>💾 Автоматты резервтік көшірме</h2>
+    <p class="notice">Күн сайынғы алғашқы өзгерісте резервтік көшірме осы телефонның браузеріне сақталады. Қолмен JSON көшірмесін де жүктеп жүр.</p>
+    <div id="v4BackupInfo" class="result"></div>
+    <button class="btn-small green" onclick="v4RestoreAutoBackup()">Автоматты көшірмеден қалпына келтіру</button>`;
+  document.getElementById('settings').appendChild(backupCard);
+
+  // Тікелей қарыз төлемі
+  window.v4PayDirectDebt=function(){
+    const i=Number(document.getElementById('v4DebtOrder').value);
+    const amount=Math.floor(Number(document.getElementById('v4DebtAmount').value)||0);
+    const order=data.orders[i];
+    if(!order){alert('Тапсырысты таңда.');return}
+    const debt=order.qty*order.price-order.paid;
+    if(amount<=0){alert('Төлем сомасын енгіз.');return}
+    if(amount>debt){alert('Төлем қарыздан көп. Қалғаны: '+money(debt));return}
+    order.paid+=amount;
+    const payment={customer:order.customer,phone:order.phone,amount,date:dateNow(),orderIndex:i};
+    data.directPayments.unshift(payment);
+    data.auditLog.unshift({action:'Тікелей клиент төлемі',date:dateNow(),amount});
+    saveData();render();
+    document.getElementById('v4DebtAmount').value='';
+    alert('Клиент төлемі сақталды.');
+  };
+
+  window.v4SaveGoal=function(){
+    const n=Math.floor(Number(document.getElementById('v4DailyGoal').value)||0);
+    if(n<=0){alert('Мақсатты дұрыс енгіз.');return}
+    data.settings.dailyGoal=n;
+    saveData();render();
+    alert('Күндік мақсат сақталды.');
+  };
+
+  // Шығынды өңдеу/жою
+  window.v4EditExpense=function(i){
+    const x=data.expenses[i];if(!x)return;
+    const name=prompt('Шығын атауы:',x.name);
+    if(name===null)return;
+    const amount=prompt('Сомасы:',x.amount);
+    if(amount===null)return;
+    const n=Number(amount);
+    if(!name.trim()||!Number.isFinite(n)||n<=0){alert('Мәлімет дұрыс емес.');return}
+    x.name=name.trim();x.amount=n;
+    saveData();render();
+  };
+  window.v4DeleteExpense=function(i){
+    if(!data.expenses[i])return;
+    if(!confirm('Осы шығын жазбасын жоясың ба?'))return;
+    data.expenses.splice(i,1);saveData();render();
+  };
+
+  // Қосымша кірісті өңдеу/жою
+  window.v4EditIncome=function(i){
+    const x=data.incomes[i];if(!x)return;
+    const name=prompt('Кіріс атауы:',x.name);
+    if(name===null)return;
+    const amount=prompt('Сомасы:',x.amount);
+    if(amount===null)return;
+    const n=Number(amount);
+    if(!name.trim()||!Number.isFinite(n)||n<=0){alert('Мәлімет дұрыс емес.');return}
+    x.name=name.trim();x.amount=n;
+    saveData();render();
+  };
+  window.v4DeleteIncome=function(i){
+    if(!data.incomes[i])return;
+    if(!confirm('Осы кіріс жазбасын жоясың ба?'))return;
+    data.incomes.splice(i,1);saveData();render();
+  };
+
+  // Автоматты көшірмеден қалпына келтіру
+  window.v4RestoreAutoBackup=function(){
+    let raw=localStorage.getItem('ayimBusinessAutoBackupV4');
+    if(!raw){alert('Автоматты көшірме табылмады.');return}
+    if(!confirm('Қазіргі деректер автоматты көшірмедегі деректермен ауыстырылады. Алдымен қолмен көшірме жасағаныңа көз жеткіз. Жалғастырасың ба?'))return;
+    try{
+      const restored=JSON.parse(raw);
+      if(!restored||!Array.isArray(restored.shops))throw new Error('bad');
+      data=normalize(restored);
+      if(!Array.isArray(data.directPayments))data.directPayments=[];
+      if(!Array.isArray(data.auditLog))data.auditLog=[];
+      rebuildCustomers();saveData();render();
+      alert('Автоматты көшірме қалпына келтірілді.');
+    }catch(e){alert('Көшірме файлы қате.')}
+  };
+
+  // Іздеу
+  function searchRecords(q){
+    const results=[];
+    const add=(type,name,detail)=>{
+      if((name+' '+detail+' '+type).toLowerCase().includes(q))
+        results.push({type,name,detail});
+    };
+    data.shops.forEach(s=>add('Дүкен',s.name,'Жіберілді '+s.sent+' · Сатылды '+s.sold));
+    data.orders.forEach(o=>add('Тапсырыс',o.customer,(o.phone||'')+' · '+o.qty+' стакан'));
+    data.customers.forEach(c=>add('Клиент',c.name,c.phone||''));
+    data.expenses.forEach(x=>add('Шығын',x.name,money(x.amount)));
+    data.incomes.forEach(x=>add('Кіріс',x.name,money(x.amount)));
+    data.materials.forEach(x=>add('Қойма',x.name,x.qty+' '+x.unit));
+    data.deliveries.forEach(x=>add('Жеткізу',x.shop,x.qty+' стакан'));
+    return results.slice(0,50);
+  }
+
+  document.getElementById('v4Search').addEventListener('input',function(){
+    const q=this.value.trim().toLowerCase();
+    const out=document.getElementById('v4SearchResults');
+    if(!q){out.textContent='Іздеу үшін сөз енгіз.';return}
+    const found=searchRecords(q);
+    out.innerHTML=found.length?found.map(x=>
+      `<div class="history-item"><b>${esc(x.type)}: ${esc(x.name)}</b><br>${esc(x.detail)}</div>`
+    ).join(''):'Ештеңе табылмады.';
+  });
+
+  function renderV4(){
+    const goal=Math.max(1,Number(data.settings.dailyGoal)||100);
+    const todayShop=total(data.shopSales.filter(x=>dayKey(x.date)===today()),x=>Number(x.qty)||0);
+    const todayDirect=total(data.orders.filter(x=>dayKey(x.date)===today()),x=>Number(x.qty)||0);
+    const soldToday=todayShop+todayDirect;
+    const percent=Math.min(100,Math.round(soldToday/goal*100));
+
+    document.getElementById('v4DailyGoal').value=goal;
+    document.getElementById('v4GoalResult').textContent=
+      `Бүгін: ${soldToday} / ${goal} стакан · ${percent}% орындалды`;
+    document.getElementById('v4GoalBar').style.width=percent+'%';
+
+    const avg=averageUnitCost();
+    const shopRevenue=total(data.shops,s=>s.sold*SHOP_PRICE);
+    const directRevenue=total(data.orders,o=>o.qty*o.price);
+    const shopCost=total(data.shops,s=>s.sold)*avg;
+    const directCost=total(data.orders,o=>o.qty)*avg;
+
+    document.getElementById('v4UnitCost').textContent=money(avg);
+    document.getElementById('v4ShopProfit').textContent=money(shopRevenue-shopCost);
+    document.getElementById('v4DirectProfit').textContent=money(directRevenue-directCost);
+
+    const weekStart=new Date();
+    weekStart.setDate(weekStart.getDate()-6);
+    const weekKey=localDate(weekStart);
+    const weekShop=total(data.shopSales.filter(x=>dayKey(x.date)>=weekKey&&dayKey(x.date)<=today()),x=>Number(x.qty)||0);
+    const weekDirect=total(data.orders.filter(x=>dayKey(x.date)>=weekKey&&dayKey(x.date)<=today()),x=>Number(x.qty)||0);
+    document.getElementById('v4WeekSales').textContent=(weekShop+weekDirect)+' дана';
+
+    document.getElementById('v4ShopProfits').innerHTML=data.shops.length
+      ?[...data.shops].sort((a,b)=>b.sold-a.sold).map(s=>{
+        const profit=s.sold*(SHOP_PRICE-avg);
+        return `<div class="history-item"><b>${esc(s.name)}</b><br>Сатылды: ${s.sold} · Түсім: ${money(s.sold*SHOP_PRICE)}<br>Өнімнің есептік құны: ${money(s.sold*avg)}<br>Есептік маржа: ${money(profit)}</div>`;
+      }).join('')
+      :'Дүкен жоқ';
+
+    // Қарыз тапсырыстарын таңдау
+    const select=document.getElementById('v4DebtOrder');
+    const old=select.value;
+    select.innerHTML='<option value="">Тапсырысты таңда</option>'+
+      data.orders.map((o,i)=>{
+        const debt=o.qty*o.price-o.paid;
+        return debt>0?`<option value="${i}">${esc(o.customer)} · ${money(debt)}</option>`:'';
+      }).join('');
+    if(old!=='')select.value=old;
+
+    const selected=Number(select.value);
+    const order=data.orders[selected];
+    document.getElementById('v4DebtInfo').textContent=order
+      ?`Жалпы: ${money(order.qty*order.price)} · Төленді: ${money(order.paid)} · Қалған қарыз: ${money(order.qty*order.price-order.paid)}`
+      :'Қарызы бар тапсырысты таңда.';
+
+    document.getElementById('v4DirectPayments').innerHTML=data.directPayments.length
+      ?data.directPayments.slice(0,30).map(p=>
+        `<div class="history-item"><b>${esc(p.customer)}</b><br>${dateText(p.date)}<br>${money(p.amount)}</div>`
+      ).join('')
+      :'Әзірге тікелей төлем жоқ';
+
+    document.getElementById('v4ExpenseManage').innerHTML=data.expenses.length
+      ?data.expenses.map((x,i)=>`
+        <div class="history-item"><b>${esc(x.name)}</b><br>${dateText(x.date)} · ${money(x.amount)}
+        <div class="v4-action">
+          <button class="btn-small green" onclick="v4EditExpense(${i})">Өңдеу</button>
+          <button class="btn-small red" onclick="v4DeleteExpense(${i})">Жою</button>
+        </div></div>`).join('')
+      :'Шығын жоқ';
+
+    document.getElementById('v4IncomeManage').innerHTML=data.incomes.length
+      ?data.incomes.map((x,i)=>`
+        <div class="history-item"><b>${esc(x.name)}</b><br>${dateText(x.date)} · ${money(x.amount)}
+        <div class="v4-action">
+          <button class="btn-small green" onclick="v4EditIncome(${i})">Өңдеу</button>
+          <button class="btn-small red" onclick="v4DeleteIncome(${i})">Жою</button>
+        </div></div>`).join('')
+      :'Қосымша кіріс жоқ';
+
+    const alerts=[];
+    if(data.stock<66)alerts.push('⚠️ Қоймада 66 стаканнан аз өнім қалды.');
+    const expired=data.batches.filter(b=>b.remaining>0&&b.expiry&&b.expiry<today());
+    const soon=data.batches.filter(b=>b.remaining>0&&b.expiry&&b.expiry>=today()&&b.expiry<=addDays(today(),3));
+    if(expired.length)alerts.push('🚨 Мерзімі өткен өнім: '+total(expired,b=>b.remaining)+' стакан. Сатылымға жіберме, тексер.');
+    if(soon.length)alerts.push('⏳ 3 күн ішінде мерзімі өтетін өнім: '+total(soon,b=>b.remaining)+' стакан.');
+    const shopDebt=total(data.shops,s=>Math.max(0,s.sold*SHOP_PRICE-s.paid));
+    const directDebt=total(data.orders,o=>Math.max(0,o.qty*o.price-o.paid));
+    if(shopDebt+directDebt>0)alerts.push('💳 Жалпы өтелмеген қарыз: '+money(shopDebt+directDebt));
+    document.getElementById('v4Alerts').innerHTML=alerts.length
+      ?alerts.map(x=>`<div class="history-item">${esc(x)}</div>`).join('')
+      :'<span class="result">Қазір маңызды ескерту жоқ.</span>';
+
+    const backupDate=localStorage.getItem('ayimBusinessAutoBackupV4Date');
+    document.getElementById('v4BackupInfo').textContent=
+      backupDate?'Соңғы автоматты көшірме: '+backupDate:'Автоматты көшірме әлі жасалмаған.';
+  }
+
+  const oldRenderV4=window.render;
+  window.render=function(){
+    oldRenderV4();
+    renderV4();
+  };
+
+  // Таңдалған қарызды өзгерткенде мәлімет жаңарсын
+  document.getElementById('v4DebtOrder').addEventListener('change',function(){
+    const i=Number(this.value),o=data.orders[i];
+    document.getElementById('v4DebtInfo').textContent=o
+      ?`Жалпы: ${money(o.qty*o.price)} · Төленді: ${money(o.paid)} · Қалған қарыз: ${money(o.qty*o.price-o.paid)}`
+      :'Қарызы бар тапсырысты таңда.';
+  });
+
+  // Күн сайынғы көшірмені алғаш іске қосқанда дайындау
+  try{
+    const key='ayimBusinessAutoBackupV4';
+    if(!localStorage.getItem(key)){
+      localStorage.setItem(key,JSON.stringify(data));
+      localStorage.setItem(key+'Date',today());
+    }
+  }catch(e){}
+
+  renderV4();
+  console.log('AYIM BUSINESS V4.0 loaded');
+})();
+/* ===== END AYIM BUSINESS V4.0 ===== */
+
 </script>
 </body>
 </html>
