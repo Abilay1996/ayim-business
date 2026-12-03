@@ -476,6 +476,13 @@ function render(){
  let shopRevenue=shopSold*SHOP_PRICE;
  let directRevenue=total(data.orders,o=>o.qty*o.price);
  let revenue=shopRevenue+directRevenue+total(data.incomes,x=>x.amount);
+ let todayKey=new Date(Date.now()+5*60*60*1000).toISOString().slice(0,10);
+ let isToday=x=>x.date&&new Date(new Date(x.date).getTime()+5*60*60*1000).toISOString().slice(0,10)===todayKey;
+ let todayProduction=total(data.production.filter(isToday),p=>p.batches*20);
+ let todaySold=total(data.orders.filter(isToday),o=>o.qty);
+ let todayIncome=total(data.payments.filter(isToday),p=>p.amount)+total(data.orders.filter(isToday),o=>o.paid)+total(data.incomes.filter(isToday),x=>x.amount);
+ let todayExpense=total(data.expenses.filter(isToday),x=>x.amount);
+ let todayProfit=total(data.orders.filter(isToday),o=>o.qty*o.price-o.qty*3500)+total(data.incomes.filter(isToday),x=>x.amount)-todayExpense;
  let paid=total(data.shops,s=>s.paid)+total(data.orders,o=>o.paid)+total(data.incomes,x=>x.amount);
  let debt=shopRevenue+directRevenue-total(data.shops,s=>s.paid)-total(data.orders,o=>o.paid);
  let expenses=total(data.expenses,x=>x.amount);
