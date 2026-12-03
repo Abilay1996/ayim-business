@@ -1405,6 +1405,38 @@ calculate();render();
 })();
 /* ===== END AYIM BUSINESS V5.0 ===== */
 
+// V5.1 — Өндіріс тарихын өшіруді түзету
+(function(){
+  const oldRender = window.render;
+
+  window.render = function(){
+    if(Array.isArray(data.production)){
+      data.production.forEach((p,i)=>{
+        if(!p.id){
+          p.id = 'prod-' + Date.now() + '-' + i;
+        }
+      });
+    }
+    if(typeof oldRender === 'function') oldRender();
+  };
+
+  window.v5DeleteProduction = function(id){
+    const p = data.production.find(x=>String(x.id)===String(id));
+    if(!p){
+      alert('Өндіріс жазбасы табылмады');
+      return;
+    }
+    if(!confirm('Осы өндіріс тарихын өшіресіз бе?')) return;
+
+    data.production = data.production.filter(x=>x!==p);
+    saveData();
+    window.render();
+    alert('Өндіріс тарихы өшірілді');
+  };
+
+  window.render();
+})();
+
 
 </script>
 </body>
