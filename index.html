@@ -4,152 +4,236 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#10251d">
+<meta name="theme-color" content="#101b17">
 <title>AYIM BUSINESS</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f3f5f3;color:#17251e;font-family:Arial,sans-serif}
-header{background:#10251d;color:white;padding:24px 20px;border-radius:0 0 22px 22px}
-header h1{margin:0;font-size:25px;letter-spacing:2px}
-header p{color:#b9c9bf;margin:7px 0 0}
-main{padding:18px;max-width:600px;margin:auto}
-h2{font-size:19px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.card,.panel{background:white;border-radius:15px;padding:17px;box-shadow:0 2px 9px #00000009}
-.card strong{display:block;font-size:23px;margin-top:9px}
-.card small{color:#68776e}
-nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
-button{border:0;border-radius:12px;padding:15px;background:#173d2d;color:white;font-size:15px;font-weight:bold}
-input{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;margin:7px 0 12px;font-size:16px}
-.action{width:100%;margin-top:10px}
-.hidden{display:none}
-.stat{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #eee;gap:8px}
-.result{font-weight:bold;color:#17613b}
+body{margin:0;background:#101b17;color:#f4f5f2;font-family:Arial,sans-serif;padding:18px}
+header{padding:12px 0 20px}
+h1{color:#d7bd83;font-size:27px;margin:0}
+.sub{color:#9da99f;font-size:13px;margin-top:6px}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:18px}
+nav button,.btn{border:0;border-radius:12px;padding:13px;background:#26372f;color:white;font-size:14px}
+nav button.active,.btn{background:#c5a66a;color:#172019;font-weight:bold}
+.card{background:#1b2922;padding:16px;border-radius:16px;margin-bottom:13px}
+h2{font-size:19px;margin:0 0 15px;color:#e0c58e}
+h3{font-size:15px;margin:0 0 10px}
+label{display:block;color:#aeb9b0;font-size:13px;margin:10px 0 5px}
+input{width:100%;padding:12px;border:1px solid #405248;border-radius:9px;background:#101b17;color:white;font-size:16px}
+button{cursor:pointer}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.stat div{background:#26372f;border-radius:11px;padding:12px}
+.stat small{display:block;color:#aeb9b0;font-size:12px;margin-bottom:7px}
+.stat strong{font-size:18px;color:#e0c58e}
+.shop{border:1px solid #35483e;border-radius:12px;padding:13px;margin:12px 0}
+.shop input{margin-bottom:7px}
+.muted{color:#9da99f;font-size:12px;line-height:1.6}
+.result{color:#e0c58e;font-weight:bold;margin:8px 0}
+button:disabled{opacity:.5}
+.page{display:none}.page.active{display:block}
 </style>
 </head>
 <body>
 <header>
 <h1>AYIM BUSINESS</h1>
-<p>Бизнес басқару жүйесі</p>
+<div class="sub">Turkish Ayran · Басқару жүйесі</div>
 </header>
-<main>
-<section id="home">
-<h2>Басты панель</h2>
-<div class="grid">
-<div class="card"><small>Өндірілген стақан</small><strong id="totalCups">0</strong></div>
-<div class="card"><small>Дүкен саны</small><strong>12</strong></div>
-<div class="card"><small>Өзіндік құн</small><strong>3 500</strong><small>сум / стақан</small></div>
-<div class="card"><small>Дүкен бағасы</small><strong>5 500</strong><small>сум / стақан</small></div>
-</div>
+
 <nav>
-<button onclick="show('production')">🏭 Өндіріс</button>
-<button onclick="show('shops')">🏪 Дүкендер</button>
-<button onclick="show('stock')">📦 Қойма</button>
-<button onclick="show('finance')">💰 Қаржы</button>
+<button class="active" onclick="showPage('production',this)">Өндіріс</button>
+<button onclick="showPage('shops',this)">Дүкендер</button>
+<button onclick="showPage('stock',this)">Қойма</button>
+<button onclick="showPage('finance',this)">Қаржы</button>
 </nav>
+
+<section id="production" class="page active">
+<div class="card">
+<h2>Өндіріс</h2>
+<label>Партия саны (1 партия = 20 литр)</label>
+<input id="batches" type="number" min="1" value="1">
+<div class="stat" style="margin-top:12px">
+<div><small>Дайын айран</small><strong id="liters">20 л</strong></div>
+<div><small>Стакан саны</small><strong id="cups">66 дана</strong></div>
+<div><small>Қалған айран</small><strong id="leftover">200 мл</strong></div>
+<div><small>Өзіндік құн</small><strong id="cost">231 000</strong></div>
+</div>
+<p class="result" id="profitPreview">Жоспарлы пайда: 132 000 сум</p>
+<button class="btn" onclick="saveProduction()">Өндірісті сақтау</button>
+</div>
+<div class="card">
+<h3>Өндіріс тарихы</h3>
+<div id="productionHistory" class="muted">Әзірге өндіріс жоқ</div>
+</div>
 </section>
 
-<section id="production" class="hidden panel">
-<h2>🏭 Өндіріс есебі</h2>
-<label>Өндіріс партиясының саны</label>
-<input id="batches" type="number" min="1" value="1" oninput="calculate()">
-<div class="stat"><span>Дайын айран</span><b id="liters">20 л</b></div>
-<div class="stat"><span>300 мл стақан</span><b id="cups">66 дана</b></div>
-<div class="stat"><span>Қалған айран</span><b id="leftover">200 мл</b></div>
-<div class="stat"><span>Өзіндік құн</span><b id="cost">231 000 сум</b></div>
-<div class="stat"><span>Сату түсімі</span><b id="revenue">363 000 сум</b></div>
-<div class="stat"><span>Жоспарлы пайда</span><b id="profit" class="result">132 000 сум</b></div>
-<button class="action" onclick="saveProduction()">Өндірісті сақтау</button>
-<p id="message" class="result"></p>
+<section id="shops" class="page">
+<div class="card">
+<h2>Дүкендер есебі</h2>
+<div class="stat">
+<div><small>Дүкен саны</small><strong id="shopCount">12</strong></div>
+<div><small>Барлық жіберілгені</small><strong id="allSent">0</strong></div>
+<div><small>Барлық сатылғаны</small><strong id="allSold">0</strong></div>
+<div><small>Жалпы қарыз</small><strong id="allDebt">0</strong></div>
+</div>
+<p class="muted">Баға: дүкенге 5 500 сум / 1 стакан</p>
+<div id="shopsList"></div>
+<button class="btn" onclick="addShop()">+ Дүкен қосу</button>
+</div>
 </section>
 
-<section id="shops" class="hidden panel">
-<h2>🏪 Дүкендер</h2>
-<label>Дүкен атауы</label>
-<input id="shopName" placeholder="Дүкен атауы">
-<label>Берілген стақан саны</label>
-<input id="shopQty" type="number" placeholder="Саны">
-<button class="action" onclick="addShop()">Дүкенге тіркеу</button>
-<div id="shopList"></div>
+<section id="stock" class="page">
+<div class="card">
+<h2>Қойма</h2>
+<div class="stat">
+<div><small>Қоймадағы стакан</small><strong id="stockCount">0</strong></div>
+<div><small>Өндірілгені</small><strong id="producedCount">0</strong></div>
+<div><small>Дүкендерге жіберілгені</small><strong id="sentCount">0</strong></div>
+<div><small>Қалған айран</small><strong id="stockLiters">0 л</strong></div>
+</div>
+<p class="muted">Қоймадағы қалдық өндіріс пен дүкендерге жіберілген сан бойынша автоматты есептеледі.</p>
+</div>
 </section>
 
-<section id="stock" class="hidden panel">
-<h2>📦 Қойма</h2>
-<div class="stat"><span>Жалпы өндірілген</span><b id="stockTotal">0 дана</b></div>
-<div class="stat"><span>Дүкендерге берілген</span><b id="sentTotal">0 дана</b></div>
-<div class="stat"><span>Қоймада қалған</span><b id="remaining">0 дана</b></div>
+<section id="finance" class="page">
+<div class="card">
+<h2>Қаржы</h2>
+<div class="stat">
+<div><small>Сатылым сомасы</small><strong id="revenue">0</strong></div>
+<div><small>Түскен ақша</small><strong id="paidTotal">0</strong></div>
+<div><small>Дүкендердің қарызы</small><strong id="debtTotal">0</strong></div>
+<div><small>Сатылған өнімнің өзіндік құны</small><strong id="soldCost">0</strong></div>
+</div>
+<p class="result" id="netProfit">Есептік пайда: 0 сум</p>
+<p class="muted">Пайда сатылған стакандар бойынша есептеледі: сатылым сомасы минус сатылған өнімнің өзіндік құны.</p>
+</div>
 </section>
 
-<section id="finance" class="hidden panel">
-<h2>💰 Қаржы</h2>
-<div class="stat"><span>Өндіріс шығыны</span><b id="financeCost">0 сум</b></div>
-<div class="stat"><span>Дүкенге сату түсімі</span><b id="financeRevenue">0 сум</b></div>
-<div class="stat"><span>Жоспарлы пайда</span><b id="financeProfit">0 сум</b></div>
-</section>
-</main>
 <script>
-const saved=JSON.parse(localStorage.getItem('ayimData')||'{}');
-let totalCups=saved.totalCups||0;
-let totalCost=saved.totalCost||0;
-let totalRevenue=saved.totalRevenue||0;
-let shops=saved.shops||[];
-let sent=shops.reduce((a,s)=>a+s.qty,0);
+const KEY='ayimBusinessDataV2';
+const CUP_COST=3500;
+const SALE_PRICE=5500;
+let data;
 
-function money(n){return Math.round(n).toLocaleString('ru-RU')+' сум'}
-function show(id){
-document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
-document.getElementById(id).classList.remove('hidden');
+function loadData(){
+ try{data=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+ if(!data || !Array.isArray(data.shops)){
+  data={stock:0,produced:0,production:[],shops:[]};
+  for(let i=1;i<=12;i++){
+   data.shops.push({name:'Дүкен '+i,sent:0,sold:0,paid:0});
+  }
+  saveData();
+ }
 }
+function saveData(){localStorage.setItem(KEY,JSON.stringify(data));}
+function money(n){return Math.round(n).toLocaleString('ru-RU')+' сум';}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function showPage(id,btn){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');
+ render();
+}
+
 function calculate(){
-let b=Math.max(1,Math.floor(Number(document.getElementById('batches').value)||1));
-let cups=b*66;
-let cost=cups*3500;
-let revenue=cups*5500;
-document.getElementById('liters').textContent=b*20+' л';
-document.getElementById('cups').textContent=cups+' дана';
-document.getElementById('leftover').textContent=b*200+' мл';
-document.getElementById('cost').textContent=money(cost);
-document.getElementById('revenue').textContent=money(revenue);
-document.getElementById('profit').textContent=money(revenue-cost);
+ let b=Math.max(1,parseInt(document.getElementById('batches').value)||1);
+ let liters=b*20,cups=b*66,cost=cups*CUP_COST,revenue=cups*SALE_PRICE;
+ document.getElementById('liters').textContent=liters+' л';
+ document.getElementById('cups').textContent=cups+' дана';
+ document.getElementById('leftover').textContent=(b*200)+' мл';
+ document.getElementById('cost').textContent=money(cost);
+ document.getElementById('profitPreview').textContent='Жоспарлы пайда: '+money(revenue-cost);
 }
+document.getElementById('batches').addEventListener('input',calculate);
+
 function saveProduction(){
-let b=Math.max(1,Math.floor(Number(document.getElementById('batches').value)||1));
-totalCups+=b*66;
-totalCost+=b*66*3500;
-totalRevenue+=b*66*5500;
-persist();
-update();
-document.getElementById('message').textContent='Өндіріс сәтті сақталды!';
+ let b=Math.max(1,parseInt(document.getElementById('batches').value)||1);
+ let cups=b*66;
+ data.stock+=cups;
+ data.produced+=cups;
+ data.production.unshift({date:new Date().toLocaleString('kk-KZ'),batches:b,cups:cups});
+ saveData();render();
+ alert(b+' партия сақталды. Қоймаға '+cups+' стакан қосылды.');
 }
+
 function addShop(){
-let name=document.getElementById('shopName').value.trim();
-let qty=Math.floor(Number(document.getElementById('shopQty').value));
-if(!name||qty<=0)return alert('Деректерді дұрыс енгізіңіз');
-if(qty>totalCups-sent)return alert('Қоймада өнім жеткіліксіз');
-shops.push({name,qty});
-sent+=qty;
-persist();
-update();
-document.getElementById('shopName').value='';
-document.getElementById('shopQty').value='';
+ data.shops.push({name:'Жаңа дүкен',sent:0,sold:0,paid:0});
+ saveData();render();
 }
-function persist(){
-localStorage.setItem('ayimData',JSON.stringify({totalCups,totalCost,totalRevenue,shops}));
+
+function updateShop(i,field,value){
+ let s=data.shops[i];
+ if(field==='name'){s.name=value;}
+ else{
+  let n=Math.max(0,Math.floor(Number(value)||0));
+  if(field==='sent'){
+   let diff=n-s.sent;
+   if(diff>data.stock){alert('Қоймада жеткілікті стакан жоқ!');render();return;}
+   if(n<s.sold){alert('Жіберілген сан сатылған саннан аз болмауы керек.');render();return;}
+   data.stock-=diff;s.sent=n;
+  }
+  if(field==='sold'){
+   if(n>s.sent){alert('Сатылған сан жіберілген саннан көп болмауы керек.');render();return;}
+   s.sold=n;
+  }
+  if(field==='paid'){
+   if(n>s.sold*SALE_PRICE){alert('Төлем сатылым сомасынан көп болмауы керек.');render();return;}
+   s.paid=n;
+  }
+ }
+ saveData();render();
 }
-function update(){
-sent=shops.reduce((a,s)=>a+s.qty,0);
-document.getElementById('totalCups').textContent=totalCups;
-document.getElementById('stockTotal').textContent=totalCups+' дана';
-document.getElementById('sentTotal').textContent=sent+' дана';
-document.getElementById('remaining').textContent=(totalCups-sent)+' дана';
-document.getElementById('financeCost').textContent=money(totalCost);
-document.getElementById('financeRevenue').textContent=money(totalRevenue);
-document.getElementById('financeProfit').textContent=money(totalRevenue-totalCost);
-document.getElementById('shopList').innerHTML=shops.map(s=>'<div class="stat"><span>'+s.name+'</span><b>'+s.qty+' дана</b></div>').join('');
+
+function renderShops(){
+ let html='';
+ data.shops.forEach((s,i)=>{
+  let revenue=s.sold*SALE_PRICE,debt=revenue-s.paid;
+  html+=`<div class="shop">
+  <h3>${i+1}. ${safe(s.name)}</h3>
+  <label>Дүкен атауы</label>
+  <input value="${safe(s.name)}" onchange="updateShop(${i},'name',this.value)">
+  <label>Жіберілген стакан саны</label>
+  <input type="number" min="0" value="${s.sent}" onchange="updateShop(${i},'sent',this.value)">
+  <label>Сатылған стакан саны</label>
+  <input type="number" min="0" value="${s.sold}" onchange="updateShop(${i},'sold',this.value)">
+  <label>Түскен ақша (сум)</label>
+  <input type="number" min="0" value="${s.paid}" onchange="updateShop(${i},'paid',this.value)">
+  <div class="result">Сатылым: ${money(revenue)}</div>
+  <div class="result">Қарыз: ${money(debt)}</div>
+  <div class="muted">Дүкенде қалғаны: ${s.sent-s.sold} стакан</div>
+  </div>`;
+ });
+ document.getElementById('shopsList').innerHTML=html;
+ let sent=data.shops.reduce((a,s)=>a+s.sent,0);
+ let sold=data.shops.reduce((a,s)=>a+s.sold,0);
+ let debt=data.shops.reduce((a,s)=>a+s.sold*SALE_PRICE-s.paid,0);
+ document.getElementById('shopCount').textContent=data.shops.length;
+ document.getElementById('allSent').textContent=sent;
+ document.getElementById('allSold').textContent=sold;
+ document.getElementById('allDebt').textContent=money(debt);
 }
-calculate();
-update();
+
+function render(){
+ let sent=data.shops.reduce((a,s)=>a+s.sent,0);
+ let sold=data.shops.reduce((a,s)=>a+s.sold,0);
+ let paid=data.shops.reduce((a,s)=>a+s.paid,0);
+ let revenue=sold*SALE_PRICE;
+ document.getElementById('stockCount').textContent=data.stock;
+ document.getElementById('producedCount').textContent=data.produced;
+ document.getElementById('sentCount').textContent=sent;
+ document.getElementById('stockLiters').textContent=(data.stock*0.3).toFixed(1)+' л';
+ document.getElementById('revenue').textContent=money(revenue);
+ document.getElementById('paidTotal').textContent=money(paid);
+ document.getElementById('debtTotal').textContent=money(revenue-paid);
+ document.getElementById('soldCost').textContent=money(sold*CUP_COST);
+ document.getElementById('netProfit').textContent='Есептік пайда: '+money(revenue-sold*CUP_COST);
+ document.getElementById('productionHistory').innerHTML=data.production.length
+  ?data.production.map(p=>`<p>${safe(p.date)} — ${p.batches} партия, ${p.cups} стакан</p>`).join('')
+  :'Әзірге өндіріс жоқ';
+ renderShops();
+}
+loadData();calculate();render();
 </script>
 </body>
 </html>
-
