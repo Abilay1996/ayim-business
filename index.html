@@ -1160,6 +1160,252 @@ calculate();render();
 })();
 /* ===== END AYIM BUSINESS V4.0 ===== */
 
+/* ===== AYIM BUSINESS V5.0 ===== */
+(function(){
+  const PIN_KEY='ayimBusinessPinV1';
+
+  // 1. PIN терезесін толық қалпына келтіру
+  let overlay=document.getElementById('ayimPinOverlay');
+  if(!overlay){
+    overlay=document.createElement('div');
+    overlay.id='ayimPinOverlay';
+    document.body.appendChild(overlay);
+  }
+
+  overlay.style.cssText='display:none;position:fixed;inset:0;z-index:999999;background:#101b17;padding:22px;align-items:center;justify-content:center;';
+
+  overlay.innerHTML=`
+    <div class="card" style="width:100%;max-width:380px;margin:auto">
+      <h2>🔐 AYIM BUSINESS</h2>
+      <p class="muted">Қосымшаға кіру үшін PIN-кодты енгіз.</p>
+      <label>PIN-код</label>
+      <input id="ayimPinInput" type="password" inputmode="numeric"
+        autocomplete="off" maxlength="6" placeholder="4–6 сан"
+        style="display:block;width:100%;font-size:22px;letter-spacing:5px">
+      <button class="btn" id="v5PinEnter" style="width:100%">Кіру</button>
+      <p id="ayimPinError" class="warning"></p>
+    </div>`;
+
+  function showPin(){
+    document.getElementById('ayimPinInput').value='';
+    document.getElementById('ayimPinError').textContent='';
+    overlay.style.display='flex';
+    setTimeout(()=>document.getElementById('ayimPinInput').focus(),100);
+  }
+
+  window.unlockAyimApp=function(){
+    const entered=document.getElementById('ayimPinInput').value;
+    if(entered===localStorage.getItem(PIN_KEY)){
+      overlay.style.display='none';
+    }else{
+      document.getElementById('ayimPinError').textContent='PIN-код қате. Қайта енгіз.';
+      document.getElementById('ayimPinInput').value='';
+    }
+  };
+
+  document.getElementById('v5PinEnter').onclick=window.unlockAyimApp;
+  document.getElementById('ayimPinInput').addEventListener('keydown',e=>{
+    if(e.key==='Enter')window.unlockAyimApp();
+  });
+
+  window.lockAyimApp=function(){
+    if(!localStorage.getItem(PIN_KEY)){
+      alert('Алдымен PIN-код орнат.');
+      return;
+    }
+    showPin();
+  };
+
+  if(localStorage.getItem(PIN_KEY))showPin();
+
+  // 2. Қолмен өндіріс енгізу
+  const production=document.getElementById('production');
+  const manual=document.createElement('div');
+  manual.className='card';
+  manual.innerHTML=`
+    <h2>✍️ Өндірісті қолмен енгізу</h2>
+    <label>Өндірілген өнім (стакан)</label>
+    <input id="v5Cups" type="number" min="1" placeholder="Мысалы: 66">
+    <label>Өндірілген көлем (литр)</label>
+    <input id="v5Liters" type="number" min="0" step="0.1" placeholder="Мысалы: 20">
+    <label>Өндіріс күні</label>
+    <input id="v5Date" type="date" value="${today()}">
+    <label>Жарамдылық мерзімі (күн)</label>
+    <input id="v5Shelf" type="number" min="1" value="15">
+    <label>Партияның жалпы өзіндік құны (сум)</label>
+    <input id="v5Cost" type="number" min="0" placeholder="Мысалы: 231000">
+    <button class="btn" id="v5SaveProduction">Өндірісті сақтау</button>
+    <p class="notice">Бұл бөлімде партия санын өзің енгізесің. Өнім қоймаға автоматты қосылады.</p>`;
+  production.insertBefore(manual,production.firstChild);
+
+  document.getElementById('v5SaveProduction').onclick=function(){
+    const cups=Math.floor(Number(document.getElementById('v5Cups').value)||0);
+    const liters=Number(document.getElementById('v5Liters').value)||0;
+    const date=document.getElementById('v5Date').value||today();
+    const shelf=Math.max(1,Number(document.getElementById('v5Shelf').value)||15);
+    const cost=Number(document.getElementById('v5Cost').value)||cups*CUP_COST;
+
+    if(cups<=0){alert('Стакан санын енгіз.');return;}
+    if(liters<0||cost<0){alert('Мәліметтерді тексер.');return;}
+    if(!confirm(cups+' стакан өндірісті қоймаға қосамыз ба?'))return;
+
+    const expiry=addDays(date,shelf);
+    const batch={
+      id:'v5_'+Date.now(),
+      date,expiry,remaining:cups,
+      legacy:false,
+      manual:true
+    };
+    data.batches.push(batch);
+    data.stock+=cups;
+    data.produced+=cups;
+    data.production.unshift({
+      id:'v5p_'+Date.now(),
+      batchId:batch.id,
+      date:date+'T12:00:00',
+      productionDate:date,
+      expiry,batches:0,
+      cups,cost,unitCost:cost/cups,
+      liters,manual:true
+    });
+
+    saveData();
+    render();
+    ['v5Cups','v5Liters','v5Cost'].forEach(id=>document.getElementById(id).value='');
+    alert('Өндіріс сақталды. Қоймаға '+cups+' стакан қосылды.');
+  };
+
+  // 3. Партияларды жеке басқару
+  const batchCard=document.createElement('div');
+  batchCard.className='card';
+  batchCard.innerHTML=`
+    <h2>📦 Партияларды басқару</h2>
+    <p class="notice">Партияны өшірсең, сол партиядан қоймада қалған өнім ғана қоймадан алынады. Сатылым тарихы сақталады.</p>
+    <div id="v5BatchList"></div>`;
+  document.getElementById('stock').appendChild(batchCard);
+
+  window.v5DeleteBatch=function(id){
+    const b=data.batches.find(x=>x.id===id);
+    if(!b)return;
+    const remaining=Math.max(0,Number(b.remaining)||0);
+    if(!confirm('Осы партияны өшіру керек пе? Қоймадан '+remaining+' стакан алынады.'))return;
+
+    data.stock=Math.max(0,data.stock-remaining);
+    data.batches=data.batches.filter(x=>x.id!==id);
+
+    const linked=data.production.find(x=>x.batchId===id);
+    if(linked){
+      data.produced=Math.max(0,data.produced-(Number(linked.cups)||0));
+      data.production=data.production.filter(x=>x.batchId!==id);
+    }
+
+    saveData();
+    render();
+    alert('Партия өшірілді.');
+  };
+
+  // 4. Өндіріс жазбасын өңдеу
+  window.v5EditProduction=function(id){
+    const p=data.production.find(x=>x.id===id);
+    if(!p){alert('Бұл ескі жазбаны өңдеу мүмкін емес.');return;}
+    const b=data.batches.find(x=>x.id===p.batchId);
+    if(!b){alert('Партия табылмады.');return;}
+
+    const consumed=Math.max(0,(Number(p.cups)||0)-(Number(b.remaining)||0));
+    const cupsText=prompt('Өндірілген стакан саны:',p.cups);
+    if(cupsText===null)return;
+    const cups=Math.floor(Number(cupsText));
+    if(!Number.isFinite(cups)||cups<=0||cups<consumed){
+      alert('Жаңа сан дұрыс емес. Сатылып кеткен өнім санынан аз болмауы керек.');
+      return;
+    }
+
+    const costText=prompt('Партияның жалпы өзіндік құны:',p.cost||0);
+    if(costText===null)return;
+    const cost=Number(costText);
+    if(!Number.isFinite(cost)||cost<0){alert('Құнды тексер.');return;}
+
+    const dateTextValue=prompt('Өндіріс күні (ЖЖЖЖ-АА-КК):',p.productionDate||b.date);
+    if(dateTextValue===null)return;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(dateTextValue)){
+      alert('Күн форматы дұрыс емес.');return;
+    }
+
+    const difference=cups-(Number(p.cups)||0);
+    b.remaining+=difference;
+    data.stock+=difference;
+    data.produced+=difference;
+    p.cups=cups;
+    p.cost=cost;
+    p.unitCost=cost/cups;
+    p.productionDate=dateTextValue;
+    p.date=dateTextValue+'T12:00:00';
+    p.liters=Number((cups*0.3).toFixed(2));
+    b.date=dateTextValue;
+
+    saveData();
+    render();
+    alert('Өндіріс жазбасы жаңартылды.');
+  };
+
+  // 5. Ескі өндіріс жазбаларын жою
+  window.v5DeleteProduction=function(id){
+    const p=data.production.find(x=>x.id===id);
+    if(!p)return;
+    if(!confirm('Өндіріс тарихындағы осы жазбаны өшіресің бе?'))return;
+
+    if(p.batchId){
+      alert('Бұл партияны қоймадан да өшіру керек болса, «Партияларды басқару» бөлімін пайдалан.');
+    }
+    data.production=data.production.filter(x=>x!==p);
+    saveData();
+    render();
+    alert('Өндіріс тарихындағы жазба өшірілді. Байланысты партия қоймада қалуы мүмкін.');
+  };
+
+  // 6. Партиялар тізімі
+  function renderV5Batches(){
+    const el=document.getElementById('v5BatchList');
+    if(!el)return;
+    el.innerHTML=data.batches.length
+      ?data.batches.map(b=>`
+        <div class="history-item">
+          <b>${esc(b.id==='legacy'?'Бұрынғы қалдық':'Партия')}</b><br>
+          Өндірілген күні: ${esc(b.date||'Белгісіз')}<br>
+          Жарамдылық мерзімі: ${esc(b.expiry||'Белгісіз')}<br>
+          Қалғаны: <b>${Number(b.remaining)||0} стакан</b>
+          <button class="btn-small red" onclick="v5DeleteBatch('${esc(b.id)}')">Партияны өшіру</button>
+        </div>`).join('')
+      :'Қоймада партия жоқ.';
+  }
+
+  // 7. Өндіріс тарихына өңдеу және жою батырмалары
+  const oldRenderV5=window.render;
+  window.render=function(){
+    oldRenderV5();
+    renderV5Batches();
+
+    const history=document.getElementById('productionHistory');
+    if(!history)return;
+    history.innerHTML=data.production.length
+      ?data.production.map(p=>`
+        <div class="history-item">
+          ${dateText(p.date)}<br>
+          ${Number(p.batches)||0} партия · ${p.cups} стакан
+          · Құны: ${money(p.cost||p.cups*CUP_COST)}<br>
+          Жарамдылық мерзімі: ${esc(p.expiry||'Ескі жазба')}
+          ${p.id?`<button class="btn-small green" onclick="v5EditProduction('${esc(p.id)}')">Өңдеу</button>`:''}
+          <button class="btn-small red" onclick="v5DeleteProduction('${esc(p.id||'')}')">Тарихтан өшіру</button>
+        </div>`).join('')
+      :'Әзірге өндіріс жоқ';
+  };
+
+  renderV5Batches();
+  console.log('AYIM BUSINESS V5 loaded');
+})();
+/* ===== END AYIM BUSINESS V5.0 ===== */
+
+
 </script>
 </body>
 </html>
