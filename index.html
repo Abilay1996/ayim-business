@@ -605,6 +605,209 @@ loadData();
 document.getElementById('defaultShelf').value=data.settings.shelfLife||15;
 document.getElementById('shelfLife').value=data.settings.shelfLife||15;
 calculate();render();
+/* ===== AYIM BUSINESS V3.0 ADDITIONS ===== */
+
+/* ЖЕКЕ ЖЕТКІЗУ БӨЛІМІ */
+(function(){
+  const nav=document.querySelector('nav');
+
+  const deliveryBtn=document.createElement('button');
+  deliveryBtn.textContent='🚚 Жеткізу';
+  deliveryBtn.onclick=function(){showPage('deliveriesPage',deliveryBtn)};
+  nav.appendChild(deliveryBtn);
+
+  const page=document.createElement('section');
+  page.id='deliveriesPage';
+  page.className='page';
+  page.innerHTML=`
+    <div class="card">
+      <h2>🚚 Жаңа жеткізу</h2>
+      <label>Дүкенді таңда</label>
+      <select id="newDeliveryShop"></select>
+      <label>Жеткізілетін стакан саны</label>
+      <input id="newDeliveryQty" type="number" min="1" placeholder="Мысалы: 30">
+      <label>Ескерту</label>
+      <input id="newDeliveryNote" placeholder="Мысалы: таңертең жеткізілді">
+      <button class="btn" onclick="saveNewDelivery()">Жеткізуді сақтау</button>
+    </div>
+    <div class="card">
+      <h2>📊 Жеткізу көрсеткіштері</h2>
+      <div class="stat">
+        <div><small>Жалпы жеткізілді</small><strong id="deliveryTotal">0</strong></div>
+        <div><small>Жеткізу саны</small><strong id="deliveryCount">0</strong></div>
+      </div>
+      <div id="deliveryShopTotals"></div>
+    </div>
+    <div class="card">
+      <h2>📋 Жеткізу тарихы</h2>
+      <div id="deliveryPageHistory"></div>
+    </div>`;
+  document.body.insertBefore(page,document.querySelector('footer'));
+
+  window.renderDeliveries=function(){
+    const select=document.getElementById('newDeliveryShop');
+    if(!select)return;
+
+    const old=select.value;
+    select.innerHTML='<option value="">Дүкенді таңда</option>'+
+      data.shops.map((s,i)=>`<option value="${i}">${i+1}. ${esc(s.name)}</option>`).join('');
+    if(old!=='')select.value=old;
+
+    document.getElementById('deliveryTotal').textContent=
+      total(data.deliveries,x=>Number(x.qty)||0)+' стакан';
+
+    document.getElementById('deliveryCount').textContent=data.deliveries.length;
+
+    document.getElementById('deliveryShopTotals').innerHTML=
+      data.shops.map(s=>{
+        const qty=total(data.deliveries.filter(x=>x.shop===s.name),x=>Number(x.qty)||0);
+        return `<div class="history-item"><b>${esc(s.name)}</b> — ${qty} стакан</div>`;
+      }).join('');
+
+    document.getElementById('deliveryPageHistory').innerHTML=
+      data.deliveries.length
+      ?data.deliveries.map(x=>`
+        <div class="history-item">
+          <b>${esc(x.shop)}</b><br>
+          ${dateText(x.date)}<br>
+          <span class="result">${x.qty} стакан</span><br>
+          ${esc(x.note||'Ескерту жоқ')}
+        </div>`).join('')
+      :'Әзірге жеткізу жоқ';
+  };
+
+  window.saveNewDelivery=function(){
+    const i=Number(document.getElementById('newDeliveryShop').value);
+    const qty=Math.floor(Number(document.getElementById('newDeliveryQty').value)||0);
+    const note=document.getElementById('newDeliveryNote').value.trim();
+
+    if(document.getElementById('newDeliveryShop').value===''){
+      alert('Алдымен дүкенді таңда.');return;
+    }
+    if(qty<=0){alert('Стакан санын енгіз.');return;}
+    if(qty>data.stock){
+      alert('Қоймада жеткілікті өнім жоқ. Қалдық: '+data.stock);return;
+    }
+
+    const shop=data.shops[i];
+    if(!shop){alert('Дүкен табылмады.');return;}
+
+    data.stock-=qty;
+    consumeBatches(qty);
+    shop.sent+=qty;
+
+    data.deliveries.unshift({
+      shop:shop.name,
+      qty:qty,
+      note:note,
+      date:dateNow()
+    });
+
+    saveData();
+    render();
+
+    document.getElementById('newDeliveryQty').value='';
+    document.getElementById('newDeliveryNote').value='';
+    alert('Жеткізу сақталды. Қоймадан '+qty+' стакан алынды.');
+  };
+
+  /* PIN-КОД */
+  const PIN_KEY='ayimBusinessPinV1';
+
+  const pinCard=document.createElement('div');
+  pinCard.className='card';
+  pinCard.innerHTML=`
+    <h2>🔐 Қосымшаға кіру PIN-коды</h2>
+    <p class="notice">PIN-код қосымша ашылғанда кіруді шектейді. Бұл толық деректерді шифрлау емес.</p>
+    <button class="btn green" onclick="changeAyimPin()">PIN-код орнату / өзгерту</button>
+    <button class="btn" onclick="lockAyimApp()">Қосымшаны қазір құлыптау</button>
+    <button class="btn red" onclick="removeAyimPin()">PIN-кодты өшіру</button>`;
+  document.getElementById('settings').appendChild(pinCard);
+
+  const lockButton=document.createElement('button');
+  lockButton.className='btn-small';
+  lockButton.textContent='🔒 Құлыптау';
+  lockButton.style.margin='0 0 10px';
+  lockButton.onclick=window.lockAyimApp;
+  document.querySelector('header').appendChild(lockButton);
+
+  const overlay=document.createElement('div');
+  overlay.id='ayimPinOverlay';
+  overlay.style.cssText=
+    'display:none;position:fixed;inset:0;z-index:99999;background:#101b17;padding:25px;align-items:center;justify-content:center;';
+  overlay.innerHTML=`
+    <div class="card" style="width:100%;max-width:380px">
+      <h2>🔐 AYIM BUSINESS</h2>
+      <p class="muted">Қосымшаға кіру үшін PIN-кодты енгіз.</p>
+      <input id="ayimPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="PIN-код">
+      <button class="btn" style="width:100%" onclick="unlockAyimApp()">Кіру</button>
+      <p id="ayimPinError" class="warning"></p>
+    </div>`;
+  document.body.appendChild(overlay);
+
+  window.changeAyimPin=function(){
+    const pin=prompt('Жаңа PIN-код енгіз (4–6 сан):');
+    if(pin===null)return;
+    if(!/^\d{4,6}$/.test(pin)){
+      alert('PIN-код 4–6 саннан тұруы керек.');return;
+    }
+    const confirmPin=prompt('PIN-кодты қайта енгіз:');
+    if(pin!==confirmPin){
+      alert('PIN-кодтар сәйкес келмейді.');return;
+    }
+    localStorage.setItem(PIN_KEY,pin);
+    alert('PIN-код сақталды.');
+  };
+
+  window.removeAyimPin=function(){
+    if(!localStorage.getItem(PIN_KEY)){
+      alert('PIN-код әлі орнатылмаған.');return;
+    }
+    const pin=prompt('Қазіргі PIN-кодты енгіз:');
+    if(pin!==localStorage.getItem(PIN_KEY)){
+      alert('PIN-код қате.');return;
+    }
+    if(confirm('PIN-кодты өшіресің бе?')){
+      localStorage.removeItem(PIN_KEY);
+      alert('PIN-код өшірілді.');
+    }
+  };
+
+  window.lockAyimApp=function(){
+    if(!localStorage.getItem(PIN_KEY)){
+      alert('Алдымен PIN-код орнат.');return;
+    }
+    document.getElementById('ayimPinInput').value='';
+    document.getElementById('ayimPinError').textContent='';
+    overlay.style.display='flex';
+  };
+
+  window.unlockAyimApp=function(){
+    const entered=document.getElementById('ayimPinInput').value;
+    if(entered===localStorage.getItem(PIN_KEY)){
+      overlay.style.display='none';
+      document.getElementById('ayimPinError').textContent='';
+    }else{
+      document.getElementById('ayimPinError').textContent='PIN-код қате. Қайта енгіз.';
+    }
+  };
+
+  /* ЕСКІ ДЕРЕКТЕРДІ САҚТАП, ЖАҢА БӨЛІМДІ ҚОСУ */
+  const oldRender=window.render;
+  window.render=function(){
+    oldRender();
+    renderDeliveries();
+  };
+
+  /* Бұрын PIN орнатылған болса, ашылғанда құлыптау */
+  if(localStorage.getItem(PIN_KEY)){
+    overlay.style.display='flex';
+  }
+
+  renderDeliveries();
+})();
+
+/* ===== END AYIM BUSINESS V3.0 ADDITIONS ===== */
 </script>
 </body>
 </html>
